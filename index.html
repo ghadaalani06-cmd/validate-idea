@@ -1,39 +1,16 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
+
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Idea Validator</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#246b4b">
+  <meta name="description"
+        content="Validate startup ideas with an AI advisor.">
+  <title>Idea Validator</title>
 </head>
 <body>
-<div class="w">
-<nav id="nav"></nav>
-<section class="hero" style="text-align:center">
-<span class="badge up" data-i="badge"></span>
-<h1 class="up" style="--d:.08s"><span class="grad" data-i="h1"></span></h1>
-<p class="up" style="--d:.16s" data-i="h2"></p>
-<div class="up" style="--d:.24s"><a class="btn cta go" href="login.html" data-i="cta"></a></div>
-<div class="card prev fl" style="--d:.35s"><div class="lab" data-i="ex"></div>
-<div class="verdict"><div class="ring" style="--p:82;--c:var(--acc)"><span>82</span></div><div><span class="tag" data-i="ev"></span></div></div>
-<div class="bar"><b><span data-i="pd"></span><span>88</span></b><i><u style="width:88%;background:var(--acc)"></u></i></div>
-<div class="bar"><b><span data-i="pf"></span><span>74</span></b><i><u style="width:74%;background:var(--acc)"></u></i></div>
-<div class="bar"><b><span data-i="pp"></span><span>58</span></b><i><u style="width:58%;background:var(--mid)"></u></i></div></div>
-</section>
-<div class="grid">
-<div class="card up" style="--d:.1s"><div class="ic">📊</div><h3 data-i="f1t"></h3><p data-i="f1d"></p></div>
-<div class="card up" style="--d:.2s"><div class="ic">⚔️</div><h3 data-i="f2t"></h3><p data-i="f2d"></p></div>
-<div class="card up" style="--d:.3s"><div class="ic">💬</div><h3 data-i="f3t"></h3><p data-i="f3d"></p></div>
-</div>
-<h2 class="sec" data-i="how"></h2>
-<div class="steps"><div><span>1</span><i data-i="s1" style="font-style:normal"></i></div><div><span>2</span><i data-i="s2" style="font-style:normal"></i></div><div><span>3</span><i data-i="s3" style="font-style:normal"></i></div></div>
-<div class="card fin"><h2 data-i="fin"></h2><a class="btn cta go" href="login.html" data-i="cta"></a></div>
-<p class="note" data-i="disc"></p>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="shared.js"></script>
-<script>
-boot().then(s=>{if(s)document.querySelectorAll('.go').forEach(a=>a.href='app.html')});
-</script>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
