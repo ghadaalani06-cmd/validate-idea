@@ -57,7 +57,7 @@ ul{margin:0;padding-inline-start:20px}li{margin:4px 0}
 </head>
 <body>
 <div class="w">
-<nav><div class="logo">💡 <b data-i="brand"></b></div><div class="nl"><a href="#" id="nh" data-i="nhome"></a><a href="#" id="nt" data-i="ntool"></a><button class="lang" id="lg">العربية</button><button class="si" id="ns" data-i="nsign"></button></div></nav>
+<nav><div class="logo">💡 <b data-i="brand"></b></div><div class="nl"><a href="#" id="nh" data-i="nhome"></a><a href="#" id="nt" data-i="ntool"></a><button class="lang" id="lg">العربية</button><button class="si" id="ns"></button></div></nav>
 <section id="land">
 <div class="hero"><h1 data-i="h1"></h1><p data-i="h2"></p><button class="btn" id="start" data-i="cta"></button></div>
 <div class="grid">
@@ -68,7 +68,13 @@ ul{margin:0;padding-inline-start:20px}li{margin:4px 0}
 <h2 class="sec" data-i="how"></h2>
 <div class="steps"><div><span>1</span><i data-i="s1" style="font-style:normal"></i></div><div><span>2</span><i data-i="s2" style="font-style:normal"></i></div><div><span>3</span><i data-i="s3" style="font-style:normal"></i></div></div>
 </section>
-<section id="gate" class="card" style="display:none;text-align:center"><h2 data-i="gt"></h2><p data-i="gd"></p></section>
+<section id="gate" class="card" style="display:none;max-width:420px;margin:20px auto"><h2 data-i="gt" style="text-align:center"></h2>
+<button class="btn" id="gg" style="width:100%" data-i="google"></button>
+<p style="text-align:center;margin:12px 0;color:var(--mute)" data-i="or"></p>
+<label for="em" data-i="em"></label><input id="em" type="email" autocomplete="email">
+<label for="pw" data-i="pw"></label><input id="pw" type="password" autocomplete="current-password">
+<div class="row" style="margin-top:14px"><button class="btn" id="li" data-i="login"></button><button class="btn" id="su" data-i="signup" style="background:var(--acc2);color:var(--acc)"></button></div>
+<p id="am" style="margin:12px 0 0;text-align:center;font-size:14px"></p></section>
 <section id="app">
 <h2 class="sec" data-i="at"></h2>
 <div class="card">
@@ -81,10 +87,12 @@ ul{margin:0;padding-inline-start:20px}li{margin:4px 0}
 </section>
 <p class="note" data-i="disc"></p>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+const sb=supabase.createClient('https://ixamlnbwiloljjausfhi.supabase.co','sb_publishable_6IET7vw0BPfNjMm0bZdyyA_AtekS37m');
 const $=id=>document.getElementById(id);
-const T={en:{nhome:'Home',ntool:'Validate',nsign:'Sign in',brand:'Idea Validator',h1:'Know if your business idea will work, before you build it',h2:'Get an honest AI analysis of demand, competition, feasibility and risk in seconds, then chat with your advisor.',cta:'Validate my idea',f1t:'Instant scorecard',f1d:'Five scored dimensions and a clear verdict.',f2t:'Competitor check',f2d:'See existing alternatives and how to stand out.',f3t:'AI advisor chat',f3d:'Ask follow-up questions about your idea.',how:'How it works',s1:'Describe your idea',s2:'Get your analysis',s3:'Chat and improve',gt:'Sign in to continue',gd:'This tool is private. Open it while signed in to your claude.ai account to unlock it.',at:'Validate your idea',idea:'Your idea',idea_ph:'e.g. A meal-kit subscription for busy students',cust:'Target customer (optional)',mkt:'Location / market (optional)',bud:'Budget (optional)',skl:'Your skills (optional)',go:'Validate my idea',wait:'Analyzing your idea…',short:'Please describe your idea in a bit more detail.',sc:'Scorecard',st:'Strengths',rk:'Risks',al:'Existing alternatives',im:'How to improve it',pl:'Two-week validation plan',ct:'Ask your AI advisor',cph:'Ask anything about your idea…',send:'Send',q1:'How do I find my first customers?',q2:'What would it cost to start?',q3:'How can I make it more unique?',think:'Thinking…',err:'Something went wrong. Please try again.',na:'The AI analyst isn’t available in this view.',disc:'AI feedback is a starting point, not a guarantee. Always test with real customers.',ln:'English'},
-ar:{nhome:'الرئيسية',ntool:'قيّم فكرتك',nsign:'تسجيل الدخول',brand:'مُقيِّم الأفكار',h1:'اعرف إن كانت فكرة مشروعك ستنجح قبل أن تبدأ',h2:'احصل على تحليل صادق بالذكاء الاصطناعي للطلب والمنافسة وإمكانية التنفيذ والمخاطر في ثوانٍ، ثم تحدث مع مستشارك.',cta:'قيّم فكرتي',f1t:'بطاقة تقييم فورية',f1d:'خمسة محاور مُقيَّمة وحكم واضح.',f2t:'فحص المنافسين',f2d:'اعرف البدائل الموجودة وكيف تتميز عنها.',f3t:'محادثة مع المستشار',f3d:'اطرح أسئلة متابعة عن فكرتك.',how:'كيف يعمل',s1:'صف فكرتك',s2:'احصل على التحليل',s3:'تحدث وطوّر فكرتك',gt:'سجّل الدخول للمتابعة',gd:'هذه الأداة خاصة. افتحها وأنت مسجّل الدخول إلى حسابك في claude.ai لتفعيلها.',at:'قيّم فكرتك',idea:'فكرتك',idea_ph:'مثال: اشتراك وجبات جاهزة للطلاب المشغولين',cust:'العميل المستهدف (اختياري)',mkt:'الموقع / السوق (اختياري)',bud:'الميزانية (اختياري)',skl:'مهاراتك (اختياري)',go:'قيّم فكرتي',wait:'جارٍ تحليل فكرتك…',short:'من فضلك صف فكرتك بتفصيل أكبر.',sc:'بطاقة التقييم',st:'نقاط القوة',rk:'المخاطر',al:'البدائل الموجودة',im:'كيف تطوّرها',pl:'خطة تحقق لأسبوعين',ct:'اسأل مستشارك الذكي',cph:'اسأل أي شيء عن فكرتك…',send:'إرسال',q1:'كيف أجد أول عملائي؟',q2:'كم ستكلّف البداية؟',q3:'كيف أجعلها أكثر تميزًا؟',think:'جارٍ التفكير…',err:'حدث خطأ. حاول مرة أخرى.',na:'المحلل الذكي غير متاح في هذا العرض.',disc:'ملاحظات الذكاء الاصطناعي نقطة انطلاق وليست ضمانًا. اختبر دائمًا مع عملاء حقيقيين.',ln:'العربية'}};
+const T={en:{nhome:'Home',ntool:'Validate',nsign:'Log in',brand:'Idea Validator',h1:'Know if your business idea will work, before you build it',h2:'Get an honest AI analysis of demand, competition, feasibility and risk in seconds, then chat with your advisor.',cta:'Validate my idea',f1t:'Instant scorecard',f1d:'Five scored dimensions and a clear verdict.',f2t:'Competitor check',f2d:'See existing alternatives and how to stand out.',f3t:'AI advisor chat',f3d:'Ask follow-up questions about your idea.',how:'How it works',s1:'Describe your idea',s2:'Get your analysis',s3:'Chat and improve',gt:'Log in or create an account',google:'Continue with Google',or:'or use email',em:'Email',pw:'Password',login:'Log in',signup:'Create account',logout:'Log out',ck:'Check your email to confirm your account, then log in.',ae:'Could not sign in. Check your details and try again.',gd:'This tool is private. Open it while signed in to your claude.ai account to unlock it.',at:'Validate your idea',idea:'Your idea',idea_ph:'e.g. A meal-kit subscription for busy students',cust:'Target customer (optional)',mkt:'Location / market (optional)',bud:'Budget (optional)',skl:'Your skills (optional)',go:'Validate my idea',wait:'Analyzing your idea…',short:'Please describe your idea in a bit more detail.',sc:'Scorecard',st:'Strengths',rk:'Risks',al:'Existing alternatives',im:'How to improve it',pl:'Two-week validation plan',ct:'Ask your AI advisor',cph:'Ask anything about your idea…',send:'Send',q1:'How do I find my first customers?',q2:'What would it cost to start?',q3:'How can I make it more unique?',think:'Thinking…',err:'Something went wrong. Please try again.',na:'The AI analyst isn’t available in this view.',disc:'AI feedback is a starting point, not a guarantee. Always test with real customers.',ln:'English'},
+ar:{nhome:'الرئيسية',ntool:'قيّم فكرتك',nsign:'تسجيل الدخول',brand:'مُقيِّم الأفكار',h1:'اعرف إن كانت فكرة مشروعك ستنجح قبل أن تبدأ',h2:'احصل على تحليل صادق بالذكاء الاصطناعي للطلب والمنافسة وإمكانية التنفيذ والمخاطر في ثوانٍ، ثم تحدث مع مستشارك.',cta:'قيّم فكرتي',f1t:'بطاقة تقييم فورية',f1d:'خمسة محاور مُقيَّمة وحكم واضح.',f2t:'فحص المنافسين',f2d:'اعرف البدائل الموجودة وكيف تتميز عنها.',f3t:'محادثة مع المستشار',f3d:'اطرح أسئلة متابعة عن فكرتك.',how:'كيف يعمل',s1:'صف فكرتك',s2:'احصل على التحليل',s3:'تحدث وطوّر فكرتك',gt:'سجّل الدخول أو أنشئ حسابًا',google:'المتابعة عبر Google',or:'أو استخدم البريد الإلكتروني',em:'البريد الإلكتروني',pw:'كلمة المرور',login:'تسجيل الدخول',signup:'إنشاء حساب',logout:'تسجيل الخروج',ck:'تحقق من بريدك الإلكتروني لتأكيد حسابك ثم سجّل الدخول.',ae:'تعذّر تسجيل الدخول. تحقق من بياناتك وحاول مرة أخرى.',gd:'هذه الأداة خاصة. افتحها وأنت مسجّل الدخول إلى حسابك في claude.ai لتفعيلها.',at:'قيّم فكرتك',idea:'فكرتك',idea_ph:'مثال: اشتراك وجبات جاهزة للطلاب المشغولين',cust:'العميل المستهدف (اختياري)',mkt:'الموقع / السوق (اختياري)',bud:'الميزانية (اختياري)',skl:'مهاراتك (اختياري)',go:'قيّم فكرتي',wait:'جارٍ تحليل فكرتك…',short:'من فضلك صف فكرتك بتفصيل أكبر.',sc:'بطاقة التقييم',st:'نقاط القوة',rk:'المخاطر',al:'البدائل الموجودة',im:'كيف تطوّرها',pl:'خطة تحقق لأسبوعين',ct:'اسأل مستشارك الذكي',cph:'اسأل أي شيء عن فكرتك…',send:'إرسال',q1:'كيف أجد أول عملائي؟',q2:'كم ستكلّف البداية؟',q3:'كيف أجعلها أكثر تميزًا؟',think:'جارٍ التفكير…',err:'حدث خطأ. حاول مرة أخرى.',na:'المحلل الذكي غير متاح في هذا العرض.',disc:'ملاحظات الذكاء الاصطناعي نقطة انطلاق وليست ضمانًا. اختبر دائمًا مع عملاء حقيقيين.',ln:'العربية'}};
 let L='en';try{L=localStorage.getItem('lang')||(navigator.language||'').startsWith('ar')?'ar':'en';const s=localStorage.getItem('lang');if(s)L=s}catch(e){}
 const t=k=>T[L][k];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -95,17 +103,27 @@ function apply(){
 document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
 document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
 $('lg').textContent=T[L==='ar'?'en':'ar'].ln;$('go').textContent=t('go');$('idea').placeholder=t('idea_ph');
-document.title=t('brand');
+document.title=t('brand');updNav();
 }
 $('lg').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('lang',L)}catch(e){}apply();if(last)render(last)};
 const openTool=async()=>{
-let ok=false;
-try{const u=await claude.use('user');ok=!!u&&!!(await u.me())}catch(e){}
+let ok=false;try{const {data}=await sb.auth.getSession();ok=!!data.session}catch(e){}
 if(!ok){$('gate').style.display='block';$('gate').scrollIntoView();return}
 $('gate').style.display='none';$('land').style.display='none';$('app').style.display='block';
 };
-$('start').onclick=openTool;$('ns').onclick=openTool;$('nt').onclick=e=>{e.preventDefault();openTool()};
+$('start').onclick=openTool;$('ns').onclick=()=>sess?sb.auth.signOut():openTool();$('nt').onclick=e=>{e.preventDefault();openTool()};
 $('nh').onclick=e=>{e.preventDefault();$('app').style.display='none';$('gate').style.display='none';$('land').style.display='block';window.scrollTo(0,0)};
+let sess=null;
+function updNav(){$('ns').textContent=sess?t('logout'):t('nsign')}
+const msg=k=>{$('am').textContent=k?t(k):''};
+sb.auth.getSession().then(({data})=>{sess=data.session;updNav()});
+sb.auth.onAuthStateChange((_e,x)=>{sess=x;updNav();if(x&&$('gate').style.display==='block')openTool();if(!x){$('app').style.display='none';$('land').style.display='block'}});
+$('gg').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});
+$('li').onclick=async()=>{msg();const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)msg('ae')};
+$('su').onclick=async()=>{msg();const {data,error}=await sb.auth.signUp({email:$('em').value.trim(),password:$('pw').value,options:{emailRedirectTo:location.origin}});if(error)msg('ae');else if(!data.session)msg('ck')};
+async function api(body){const {data}=await sb.auth.getSession();if(!data.session)throw 0;
+const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify(body)});
+if(!r.ok)throw 0;const j=await r.json();return body.json?JSON.parse(j.text.replace(/```json|```/g,'').trim()):j}
 const PROMPT=()=>`You are a sharp, honest startup analyst. Evaluate the business idea below. Be candid, specific and practical; do not flatter. Write ALL text values in ${L==='ar'?'Arabic':'English'}. Respond ONLY with JSON, no markdown:
 {"score":0-100,"verdict":"one or two words","summary":"2-3 sentences","dimensions":[{"name":"Market demand","score":0-100,"note":"short"},{"name":"Competition (higher = easier to stand out)","score":0-100,"note":"short"},{"name":"Feasibility","score":0-100,"note":"short"},{"name":"Profitability","score":0-100,"note":"short"},{"name":"Founder fit","score":0-100,"note":"short"}],"strengths":[],"risks":[],"competitors":[],"improvements":[],"test_plan":[]}
 Translate dimension names to the output language. Keep each list to 3-5 items.`;
@@ -128,8 +146,7 @@ const box=$('msgs'),u=document.createElement('div');u.className='m u';u.textCont
 const a=document.createElement('div');a.className='m a';a.textContent=t('think');box.appendChild(a);
 hist.push({role:'user',content:q});
 try{
-const sm=await claude.use('sample');if(!sm)throw 0;
-const r=await sm([{role:'user',content:ctx+'\n\nReply to the conversation below as the advisor.'},{role:'assistant',content:'Understood.'}].concat(hist),{cache:false,onText:({text})=>{a.textContent=text}});
+const r=await api({messages:[{role:'user',content:ctx+'\n\nReply to the conversation below as the advisor.'},{role:'assistant',content:'Understood.'}].concat(hist)});
 a.textContent=r.text;hist.push({role:'assistant',content:r.text});
 }catch(e){hist.pop();a.textContent=t('err')}
 busy=false;
@@ -139,9 +156,7 @@ const idea=$('idea').value.trim(),b=$('go');
 if(idea.length<10){$('out').innerHTML='<div class="card err">'+t('short')+'</div>';return}
 b.disabled=true;b.textContent=t('wait');$('out').innerHTML='';idea0=idea;
 try{
-const sm=await claude.use('sample');
-if(!sm){$('out').innerHTML='<div class="card err">'+t('na')+'</div>';return}
-last=await sm.json(PROMPT()+'\n\nIDEA: '+idea+'\nTARGET CUSTOMER: '+($('cust').value||'-')+'\nMARKET: '+($('mkt').value||'-')+'\nBUDGET: '+($('bud').value||'-')+'\nFOUNDER SKILLS: '+($('skl').value||'-'),{modelTier:'default',cache:false});
+last=await api({json:true,prompt:PROMPT()+'\n\nIDEA: '+idea+'\nTARGET CUSTOMER: '+($('cust').value||'-')+'\nMARKET: '+($('mkt').value||'-')+'\nBUDGET: '+($('bud').value||'-')+'\nFOUNDER SKILLS: '+($('skl').value||'-')});
 render(last);
 }catch(e){$('out').innerHTML='<div class="card err">'+t('err')+'</div>'}
 finally{b.disabled=false;b.textContent=t('go')}
