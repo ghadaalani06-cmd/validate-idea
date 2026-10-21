@@ -1,49 +1,119 @@
-// Vercel serverless function: checks the Supabase login, then calls Gemini (OpenAI-compatible endpoint).
-// Reads these Vercel settings: GEMINI_API_KEY (or AI_API_KEY), SUPABASE_URL, SUPABASE_KEY (or SUPABASE_ANON_KEY).
-// Optional: AI_MODEL (default gemini-flash-latest), AI_BASE_URL (default Google's Gemini address).
-module.exports = async (req, res) => {
-  const env = k => String(process.env[k] || '').trim();
-  const cfg = {
-    base: env('AI_BASE_URL') || 'https://generativelanguage.googleapis.com/v1beta/openai',
-    key: env('AI_API_KEY') || env('GEMINI_API_KEY'),
-    model: cfg.model || 'gemini-flash-latest',
-    sbUrl: env('SUPABASE_URL'),
-    sbKey: env('SUPABASE_KEY') || env('SUPABASE_ANON_KEY'),
-  };
-  const need = { 'GEMINI_API_KEY (or AI_API_KEY)': !!cfg.key, SUPABASE_URL: !!cfg.sbUrl, 'SUPABASE_KEY (or SUPABASE_ANON_KEY)': !!cfg.sbKey };
-  if (req.method === 'GET') {
-    // Open /api/analyze in a browser to check the deployment (shows only whether each setting exists).
-    return res.json({ version: 4, model: cfg.model, settings_present: need });
+
+import {
+  askGemini,
+  readBody,
+  safeError,
+  sendJson
+} from "./_shared.js";
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return sendJson(res, 405, {
+      error: "Use POST to analyze an idea."
+    });
   }
-  if (req.method !== 'POST') return res.status(405).end();
-  const missing = Object.keys(need).filter(k => !need[k]);
-  if (missing.length) return res.status(500).json({ error: 'Missing Vercel setting(s): ' + missing.join(', ') + '. Add them and redeploy.' });
-  let stage = 'start';
+
   try {
-    stage = 'login check';
-    const token = String(req.headers.authorization || '').replace('Bearer ', '');
-    const who = await fetch(cfg.sbUrl.replace(/\/$/, '') + '/auth/v1/user', {
-      headers: { Authorization: 'Bearer ' + token, apikey: cfg.sbKey },
+    const body = await readBody(req);
+
+    const idea = String(body.idea || "").trim();
+    const audience = String(body.audience || "").trim();
+    const problem = String(body.problem || "").trim();
+    const businessModel =
+      String(body.businessModel || "").trim();
+
+    const language =
+      body.language === "ar" ? "Arabic" : "English";
+
+    if (idea.length < 10) {
+      return sendJson(res, 400, {
+        error: "Describe your idea in at least 10 characters."
+      });
+    }
+
+    if (idea.length > 6000) {
+      return sendJson(res, 400, {
+        error: "Please shorten your idea."
+      });
+    }
+
+    const system = `
+You are Idea Validator, a rigorous startup validation agent.
+
+Respond entirely in ${language}.
+Use natural modern Arabic when Arabic is selected.
+
+Be honest. Never invent market statistics, competitor
+research, customer interviews, or evidence of demand.
+
+Give practical experiments founders can run cheaply.
+The score measures readiness to test, NOT probability
+of business success.
+
+Return valid JSON only, with this schema:
+
+{
+  "summary": "Short assessment",
+  "score": 0,
+  "stage": "Explore",
+  "problem": "Problem assessment",
+  "customer": "Target customer assessment",
+  "differentiation": "Differentiation assessment",
+  "risks": ["Risk 1", "Risk 2"],
+  "assumptions": ["Assumption 1", "Assumption 2"],
+  "experiments": [
+    {
+      "title": "Experiment title",
+      "steps": ["Step 1", "Step 2"],
+      "cost": "Free or low cost",
+      "successMetric": "Measurable success threshold"
+    }
+  ],
+  "interviewQuestions": ["Question 1", "Question 2"],
+  "nextSteps": ["Step 1", "Step 2"],
+  "verdict": "Clear recommendation",
+  "disclaimer": "Initial hypothesis, not proof of demand."
+}
+
+Provide 3 to 5 useful experiments, risks and next steps.
+Be constructive, specific and candid.
+`;
+
+    const prompt = `
+Evaluate this startup idea.
+
+Idea:
+${idea}
+
+Target customer:
+${audience || "Not specified"}
+
+Problem being solved:
+${problem || "Not specified"}
+
+Potential business model:
+${businessModel || "Not specified"}
+
+Return the requested JSON assessment.
+`;
+
+    const result = await askGemini({
+      system,
+      prompt,
+      json: true
     });
-    if (!who.ok) return res.status(401).json({ error: 'unauthorized (Supabase rejected the login, status ' + who.status + ')' });
-    stage = 'reading request';
-    let b = req.body || {};
-    if (typeof b === 'string') b = JSON.parse(b);
-    const messages = (Array.isArray(b.messages) ? b.messages : [{ role: 'user', content: b.prompt || '' }])
-      .slice(-20)
-      .map(m => ({ role: m.role, content: String(m.content || '').slice(0, 8000) }));
-    stage = 'calling the AI provider';
-    const r = await fetch(cfg.base.replace(/\/$/, '') + '/chat/completions', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + cfg.key },
-      body: JSON.stringify({ model: cfg.model, max_tokens: 4000, messages }),
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) return res.status(502).json({ error: 'AI provider error ' + r.status + ': ' + JSON.stringify(j).slice(0, 300) });
-    const c = j.choices && j.choices[0] && j.choices[0].message;
-    res.json({ text: (c && c.content) || '' });
-  } catch (e) {
-    const where = String((e && e.stack) || '').split('\n')[1] || '';
-    res.status(500).json({ error: 'Failed while ' + stage + ': ' + String((e && e.message) || e) + ' ' + where.trim() });
+
+    const analysis = JSON.parse(result);
+
+    analysis.score = Math.max(
+      0,
+      Math.min(100, Number(analysis.score) || 0)
+    );
+
+    return sendJson(res, 200, { analysis });
+
+  } catch (error) {
+    return safeError(res, error);
   }
-};
+}
