@@ -2,7 +2,7 @@
 // Needs these Vercel environment variables: AI_BASE_URL, AI_API_KEY, AI_MODEL, SUPABASE_URL, SUPABASE_KEY
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
-  const missing = ['AI_BASE_URL', 'AI_API_KEY', 'AI_MODEL', 'SUPABASE_URL', 'SUPABASE_KEY'].filter(k => !process.env[k]);
+  const missing = ['GEMINI_API_KEY', 'GEMINI_MODEL', 'SUPABASE_URL', 'SUPABASE_KEY'].filter(k => !process.env[k]);
   if (missing.length) return res.status(500).json({ error: 'Missing Vercel environment variable(s): ' + missing.join(', ') + '. Add them and redeploy.' });
   try {
     const token = (req.headers.authorization || '').replace('Bearer ', '');
