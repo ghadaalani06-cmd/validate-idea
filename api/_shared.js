@@ -1,18 +1,99 @@
-const sb=supabase.createClient('https://ixamlnbwiloljjausfhi.supabase.co','sb_publishable_6IET7vw0BPfNjMm0bZdyyA_AtekS37m');
-const ready=Promise.resolve();
-const $=id=>document.getElementById(id);
-const T={en:{badge:'AI business advisor',ex:'Example result',wl:'Your ideas, validated by AI',fin:'Ready to test your idea?',ev:'Promising',pd:'Market demand',pf:'Feasibility',pp:'Profitability',nhome:'Home',ntool:'Validate',nsign:'Log in',brand:'Idea Validator',h1:'Know if your business idea will work, before you build it',h2:'Get an honest AI analysis of demand, competition, feasibility and risk in seconds, then chat with your advisor.',cta:'Validate my idea',f1t:'Instant scorecard',f1d:'Five scored dimensions and a clear verdict.',f2t:'Competitor check',f2d:'See existing alternatives and how to stand out.',f3t:'AI advisor chat',f3d:'Ask follow-up questions about your idea.',how:'How it works',s1:'Describe your idea',s2:'Get your analysis',s3:'Chat and improve',gt:'Log in or create an account',google:'Continue with Google',or:'or use email',em:'Email',pw:'Password',login:'Log in',signup:'Create account',logout:'Log out',ck:'Check your email to confirm your account, then log in.',ae:'Could not sign in. Check your details and try again.',at:'Validate your idea',idea:'Your idea',idea_ph:'e.g. A meal-kit subscription for busy students',cust:'Target customer (optional)',mkt:'Location / market (optional)',bud:'Budget (optional)',skl:'Your skills (optional)',go:'Validate my idea',wait:'Analyzing your idea…',short:'Please describe your idea in a bit more detail.',sc:'Scorecard',st:'Strengths',rk:'Risks',al:'Existing alternatives',im:'How to improve it',pl:'Two-week validation plan',ct:'Ask your AI advisor',cph:'Ask anything about your idea…',send:'Send',q1:'How do I find my first customers?',q2:'What would it cost to start?',q3:'How can I make it more unique?',think:'Thinking…',err:'Something went wrong. Please try again.',na:'The AI analyst isn’t available in this view.',disc:'AI feedback is a starting point, not a guarantee. Always test with real customers.',ln:'English'},
-ar:{badge:'مستشار أعمال بالذكاء الاصطناعي',ex:'مثال على النتيجة',wl:'فكرتك، يقيّمها الذكاء الاصطناعي',fin:'هل أنت مستعد لاختبار فكرتك؟',ev:'واعدة',pd:'الطلب في السوق',pf:'إمكانية التنفيذ',pp:'الربحية',nhome:'الرئيسية',ntool:'قيّم فكرتك',nsign:'تسجيل الدخول',brand:'مُقيِّم الأفكار',h1:'اعرف إن كانت فكرة مشروعك ستنجح قبل أن تبدأ',h2:'احصل على تحليل صادق بالذكاء الاصطناعي للطلب والمنافسة وإمكانية التنفيذ والمخاطر في ثوانٍ، ثم تحدث مع مستشارك.',cta:'قيّم فكرتي',f1t:'بطاقة تقييم فورية',f1d:'خمسة محاور مُقيَّمة وحكم واضح.',f2t:'فحص المنافسين',f2d:'اعرف البدائل الموجودة وكيف تتميز عنها.',f3t:'محادثة مع المستشار',f3d:'اطرح أسئلة متابعة عن فكرتك.',how:'كيف يعمل',s1:'صف فكرتك',s2:'احصل على التحليل',s3:'تحدث وطوّر فكرتك',gt:'سجّل الدخول أو أنشئ حسابًا',google:'المتابعة عبر Google',or:'أو استخدم البريد الإلكتروني',em:'البريد الإلكتروني',pw:'كلمة المرور',login:'تسجيل الدخول',signup:'إنشاء حساب',logout:'تسجيل الخروج',ck:'تحقق من بريدك الإلكتروني لتأكيد حسابك ثم سجّل الدخول.',ae:'تعذّر تسجيل الدخول. تحقق من بياناتك وحاول مرة أخرى.',at:'قيّم فكرتك',idea:'فكرتك',idea_ph:'مثال: اشتراك وجبات جاهزة للطلاب المشغولين',cust:'العميل المستهدف (اختياري)',mkt:'الموقع / السوق (اختياري)',bud:'الميزانية (اختياري)',skl:'مهاراتك (اختياري)',go:'قيّم فكرتي',wait:'جارٍ تحليل فكرتك…',short:'من فضلك صف فكرتك بتفصيل أكبر.',sc:'بطاقة التقييم',st:'نقاط القوة',rk:'المخاطر',al:'البدائل الموجودة',im:'كيف تطوّرها',pl:'خطة تحقق لأسبوعين',ct:'اسأل مستشارك الذكي',cph:'اسأل أي شيء عن فكرتك…',send:'إرسال',q1:'كيف أجد أول عملائي؟',q2:'كم ستكلّف البداية؟',q3:'كيف أجعلها أكثر تميزًا؟',think:'جارٍ التفكير…',err:'حدث خطأ. حاول مرة أخرى.',na:'المحلل الذكي غير متاح في هذا العرض.',disc:'ملاحظات الذكاء الاصطناعي نقطة انطلاق وليست ضمانًا. اختبر دائمًا مع عملاء حقيقيين.',ln:'العربية'}};
-let L='en';try{const s=localStorage.getItem('lang');L=s||((navigator.language||'').startsWith('ar')?'ar':'en')}catch(e){}
-const t=k=>T[L][k];
-let sess=null;
-function apply(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
-document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
-document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
-const lg=$('lg');if(lg)lg.textContent=T[L==='ar'?'en':'ar'].ln;
-const ns=$('ns');if(ns)ns.textContent=sess?t('logout'):t('nsign');document.title=t('brand')}
-function mountNav(){$('nav').innerHTML='<a class="logo" href="index.html">💡 <b data-i="brand"></b></a><div class="nl"><a href="index.html" data-i="nhome"></a><a href="app.html" data-i="ntool"></a><button class="lang" id="lg"></button><button class="si" id="ns"></button></div>';
-$('lg').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('lang',L)}catch(e){}apply();window.onLang&&window.onLang()};
-$('ns').onclick=()=>sess?sb.auth.signOut().then(()=>location.href='index.html'):location.href='login.html'}
-async function boot(){mountNav();await ready.catch(()=>{});if(!sb){apply();return null}const {data}=await sb.auth.getSession();sess=data.session;apply();return sess}
-sb.auth.onAuthStateChange((_e,s)=>{sess=s;const ns=$('ns');if(ns)ns.textContent=sess?t('logout'):t('nsign')});
+
+export function sendJson(res, status, data) {
+  res.status(status);
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  return res.end(JSON.stringify(data));
+}
+
+export async function readBody(req) {
+  if (req.body && typeof req.body === "object") {
+    return req.body;
+  }
+
+  let raw = "";
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > 1000000) {
+      throw new Error("Request too large");
+    }
+  }
+
+  try {
+    return JSON.parse(raw || "{}");
+  } catch {
+    throw new Error("Invalid JSON body");
+  }
+}
+
+export async function askGemini({ system, prompt, json = false }) {
+  const key = process.env.GEMINI_API_KEY;
+
+  if (!key) {
+    const err = new Error(
+      "GEMINI_API_KEY is missing from Vercel environment variables."
+    );
+    err.status = 503;
+    throw err;
+  }
+
+  const model =
+    process.env.GEMINI_MODEL || "gemini-2.5-flash";
+
+  const url =
+    `https://generativelanguage.googleapis.com/v1beta/models/` +
+    `${encodeURIComponent(model)}:generateContent`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": key
+    },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: system }]
+      },
+      contents: [{
+        role: "user",
+        parts: [{ text: prompt }]
+      }],
+      generationConfig: {
+        temperature: 0.35,
+        maxOutputTokens: 3000,
+        ...(json ? {
+          responseMimeType: "application/json"
+        } : {})
+      }
+    })
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const err = new Error(
+      data?.error?.message || "Gemini API request failed."
+    );
+    err.status = response.status === 429 ? 429 : 502;
+    throw err;
+  }
+
+  const text = data?.candidates?.[0]?.content?.parts
+    ?.map(part => part.text || "")
+    .join("")
+    .trim();
+
+  if (!text) {
+    throw new Error("Gemini returned an empty response.");
+  }
+
+  return text;
+}
+
+export function safeError(res, error) {
+  console.error("API error:", error.message);
+
+  return sendJson(res, error.status || 500, {
+    error: error.message || "Unexpected server error"
+  });
+}
