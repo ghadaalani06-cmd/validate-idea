@@ -1,16 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idea Validator</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1b2420;--mute:#5d6b64;--line:#dfe5e1;--acc:#1f8a5b;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#101613;--card:#18211c;--ink:#e8efe9;--mute:#9aaaa0;--line:#2a3830;--acc:#3ecf8e;--bad:#f2766b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+.w{max-width:780px;margin:0 auto;padding:20px 16px 60px}.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}label{display:block;font-weight:600;margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}textarea{min-height:100px}
+button{font:inherit;cursor:pointer;border-radius:10px;padding:10px 18px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.go{background:var(--acc);color:#fff;border:0;font-weight:600}.go:disabled{opacity:.6}.m{color:var(--mute)}.e{color:var(--bad)}
+.tag{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);margin-inline-start:6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}li{margin:4px 0}[hidden]{display:none!important}
+</style></head><body><div class="w">
+<div class="top"><h1>💡 Idea Validator</h1><span id="who" class="m"></span></div>
+<p class="m">Evidence first. No source, no claim. No customer experiment, no validated demand.</p>
+<p id="msg" class="e" role="alert"></p>
 
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#246b4b">
-  <meta name="description"
-        content="Validate startup ideas with an AI advisor.">
-  <title>Idea Validator</title>
-</head>
-<body>
-  <div id="app"></div>
-  <script type="module" src="/src/main.js"></script>
-</body>
-</html>
+<div id="auth" class="c" hidden>
+ <label for="em">Email</label><input id="em" type="email" autocomplete="email">
+ <label for="pw">Password (8+ characters)</label><input id="pw" type="password" autocomplete="current-password">
+ <p><button class="go" id="li">Log in</button> <button id="su">Create account</button></p>
+</div>
+
+<div id="app" hidden>
+ <div class="c">
+  <label for="idea">Your idea</label><textarea id="idea"></textarea>
+  <label for="cu">Who is it for?</label><input id="cu">
+  <label for="rg">Region or market</label><input id="rg">
+  <label for="bd">Price and validation budget</label><input id="bd">
+  <label for="ev">Your own evidence (one note per paragraph: interviews, articles, data)</label><textarea id="ev"></textarea>
+  <p><button class="go" id="go">Analyze</button> <button id="lo">Log out</button> <span id="pg" class="m"></span></p>
+ </div>
+ <div id="out"></div>
+ <div class="c"><h2>Your saved analyses</h2><div id="hl" class="m">Nothing yet.</div></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const $=i=>document.getElementById(i);let sb,ses=null,hist=[];
+const esc=x=>{const d=document.createElement('div');d.textContent=x==null?'':String(x);return d.innerHTML};
+const ul=a=>'<ul>'+(a||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+const say=t=>{$('msg').textContent=t||''};
+async function boot(){
+ try{const c=await (await fetch('/api/config')).json();
+  if(!c.url||!c.key){say('Server is missing SUPABASE_URL or SUPABASE_ANON_KEY.');return}
+  sb=supabase.createClient(c.url,c.key);
+  const {data}=await sb.auth.getSession();set(data.session);
+  sb.auth.onAuthStateChange((_e,s)=>set(s));
+ }catch(e){say('Could not start. Check the deployment settings.')}
+}
+function set(s){ses=s;$('auth').hidden=!!s;$('app').hidden=!s;$('who').textContent=s?s.user.email:'';if(s)load();else{$('out').innerHTML='';hist=[]}}
+async function sign(kind){say('');const email=$('em').value.trim(),password=$('pw').value;
+ if(!email||password.length<8){say('Enter an email and a password of at least 8 characters.');return}
+ const r=kind==='up'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+ if(r.error){say(r.error.message);return}
+ if(kind==='up'&&!r.data.session)say('Account created. Check your email to confirm, then log in.');}
+$('li').onclick=()=>sign('in');$('su').onclick=()=>sign('up');$('lo').onclick=()=>sb.auth.signOut();
+function show(r){const x=r.result,s=r.sources||[],byId=Object.fromEntries(s.map(q=>[q.id,q])),cf=x.confidence||{};
+ let h='<div class="c"><h2>Verdict: '+esc(x.verdict)+'</h2><p>'+esc(x.summary)+'</p><p class="m">Confidence (0-3): source quality '+esc(cf.source_quality)+' · relevance '+esc(cf.relevance)+' · independence '+esc(cf.independence)+' · direct behavior '+esc(cf.direct_behavior)+'</p></div>';
+ h+='<div class="c"><h2>Claims and evidence</h2>'+(x.claims||[]).map(c=>'<p><b>'+esc(c.claim)+'</b><span class="tag">'+esc(c.status)+'</span><br>'+esc(c.reasoning)+'<br>'+(c.source_ids||[]).map(id=>{const q=byId[id]||{};return /^https?:/.test(q.url||'')?'<a href="'+esc(q.url)+'" target="_blank" rel="noopener noreferrer">'+esc(id+': '+(q.title||q.url))+'</a> ':'<span class="m">'+esc(id+': '+(q.title||''))+'</span> '}).join('')+'<br><small class="m">Would change if: '+esc(c.would_change_if)+'</small></p>').join('')+'</div>';
+ const e=x.experiment||{};
+ h+='<div class="c"><h2>Experiment to run</h2><ul><li><b>Hypothesis:</b> '+esc(e.hypothesis)+'</li><li><b>Method:</b> '+esc(e.method)+'</li><li><b>Sample:</b> '+esc(e.sample)+'</li><li><b>Metric:</b> '+esc(e.metric)+'</li><li><b>Pass threshold:</b> '+esc(e.pass_threshold)+'</li><li><b>Budget:</b> '+esc(e.budget)+'</li></ul></div>';
+ h+='<div class="c"><h2>Risks</h2>'+ul(x.risks)+'<h2>Assumptions (not evidence)</h2>'+ul(x.assumptions)+'<h2>Next steps</h2>'+ul(x.next_steps)+'</div>';
+ $('out').innerHTML=h}
+async function load(){const {data,error}=await sb.from('analyses').select('id,idea,verdict,created_at,result').order('created_at',{ascending:false}).limit(30);
+ if(error){say(error.message);return}hist=data||[];
+ $('hl').innerHTML=hist.length?hist.map(i=>'<p><b>'+esc(i.verdict)+'</b> · '+esc(i.idea.slice(0,70))+'<br><small>'+esc(new Date(i.created_at).toLocaleDateString())+'</small> <button data-o="'+i.id+'">Open</button> <button data-d="'+i.id+'">Delete</button></p>').join(''):'Nothing yet.'}
+$('hl').onclick=async e=>{const o=e.target.dataset.o,d=e.target.dataset.d;
+ if(o){const i=hist.find(x=>x.id===o);if(i){$('idea').value=i.idea;show(i.result)}}
+ if(d){await sb.from('analyses').delete().eq('id',d);load()}};
+$('go').onclick=async()=>{say('');const idea=$('idea').value.trim();if(!idea){say('Describe your idea first.');return}
+ $('go').disabled=true;$('pg').textContent='Researching and analyzing…';
+ try{const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ses.access_token},
+  body:JSON.stringify({idea,customer:$('cu').value,region:$('rg').value,budget:$('bd').value,evidence:$('ev').value})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'Failed');
+  show(j);const ins=await sb.from('analyses').insert({idea,verdict:j.result.verdict,result:j});if(ins.error)say('Analysis done, but saving failed: '+ins.error.message);else load();
+ }catch(e){say(e.message)}
+ $('go').disabled=false;$('pg').textContent=''};
+boot();
+</script></body></html>
