@@ -1,21 +1,18 @@
-# Idea Validator (Vercel + Supabase)
+# Idea Validator Agent (Vercel + Supabase)
 
-Evidence-first idea validation. Each user's analyses are stored separately in Supabase (row-level security).
+Bilingual (EN/AR) AI agent: landing -> login -> idea validator with voice/file input, scored report, experiments, and per-user history.
 
-## Setup
-1. **Supabase**: create a project. SQL Editor > run `supabase/schema.sql`. Authentication > Providers: keep Email on
-   (decide whether to require email confirmation). Settings > API: copy the Project URL and the `anon` public key.
-   Never use or share the `service_role` key.
-2. **AI provider**: pick any provider with an OpenAI-compatible `/chat/completions` endpoint. Check its CURRENT free-tier limits and terms;
-   free plans can change. Note your base URL, API key and model name.
-3. **GitHub**: push this folder to a new repository (do not commit `.env`).
-4. **Vercel**: Add New > Project > import the repo. Add the environment variables from `.env.example`. Deploy.
-5. In Supabase: Authentication > URL Configuration, add your Vercel URL as the Site URL.
+## Deploy
+1. **Supabase**: create a project, run `supabase.sql` in the SQL editor. Auth > Providers: keep Email on.
+2. **Push to GitHub**, then import the repo in Vercel (no build command needed).
+3. Paste your Supabase URL + anon key at the top of the script in `public/index.html`. In **Vercel > Settings > Environment Variables** add `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`.
+4. Redeploy. Supabase > Auth > URL Configuration: add your Vercel URL as Site URL.
 
-## How it avoids fabricated evidence
-- The AI may only cite sources that were provided (your pasted notes or real search results).
-- The server removes any citation that is not in that list, and downgrades any claim with no valid source to "unresolved".
-- Search snippets are weak evidence; only a customer experiment can validate demand.
+## Local
+`npm i -g vercel && npm i && vercel dev` (copy `.env.example` to `.env`).
 
-## Not included yet
-Arabic UI, saving experiment results, duplicate-source detection, rate limiting per user.
+## Notes
+- The Anthropic key lives only in the serverless function, never the browser.
+- A full analysis makes ~9 model calls and takes 20-40s; `vercel.json` allows 60s.
+- Experiment loop: POST `/api/analyze` with `previousId` and `evidence: [{assumption, result}]` to re-score.
+- Tune weights/verdicts in `api/analyze.js` (`DIMENSIONS`, `scoreIdea`).
