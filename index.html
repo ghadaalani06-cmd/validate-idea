@@ -2,6 +2,129 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#145c45"><meta name="description" content="Validate business ideas with research, customer evidence, market analysis and practical experiments."><title>ValidateX — Evidence before investment</title>
+/* AI Chat */
+.ai-launch {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 100;
+  background: #145c45;
+  color: white;
+  border: 0;
+  border-radius: 30px;
+  padding: 14px 22px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 20px #0003;
+}
+
+.ai-chat {
+  display: none;
+  position: fixed;
+  right: 20px;
+  bottom: 85px;
+  width: min(400px, calc(100vw - 30px));
+  height: min(600px, calc(100vh - 110px));
+  background: white;
+  border: 1px solid #dce6df;
+  border-radius: 18px;
+  z-index: 101;
+  overflow: hidden;
+  box-shadow: 0 10px 40px #0003;
+  flex-direction: column;
+}
+
+.ai-chat.open { display: flex; }
+
+.ai-header {
+  background: #145c45;
+  color: white;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ai-header button {
+  background: transparent;
+  border: 0;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.ai-settings {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.ai-settings input,
+.ai-settings select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 7px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  background: #f7faf7;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-message {
+  padding: 11px 13px;
+  border-radius: 12px;
+  max-width: 90%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.ai-message.user {
+  background: #e9f5ee;
+  align-self: flex-end;
+}
+
+.ai-message.bot {
+  background: white;
+  border: 1px solid #ddd;
+  align-self: flex-start;
+}
+
+.ai-message.error {
+  background: #ffe8e5;
+}
+
+.ai-input-area {
+  display: flex;
+  padding: 10px;
+  gap: 8px;
+  border-top: 1px solid #ddd;
+}
+
+.ai-input-area textarea {
+  flex: 1;
+  resize: none;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 10px;
+  font: inherit;
+}
+
+.ai-input-area button {
+  background: #145c45;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
 <style>
 :root{--green:#145c45;--green2:#21765a;--mint:#e9f5ee;--lime:#d6f27a;--ink:#172a23;--muted:#64756d;--line:#dce6df;--paper:#f7faf7;--white:#fff;--amber:#fff3d8;--red:#ffe8e5}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:0 22px}.top{background:var(--green);color:#fff}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;gap:11px;align-items:center;font-weight:850;font-size:21px;letter-spacing:-.6px}.logo{width:38px;height:38px;border-radius:12px;background:var(--lime);color:var(--green);display:grid;place-items:center;font-weight:900}.navright{display:flex;gap:10px;align-items:center}.lang,.signin{border:1px solid #ffffff60;color:white;background:transparent;padding:9px 13px;border-radius:12px}.signin{background:#ffffff12}.hero{padding:54px 0 64px;display:grid;grid-template-columns:1.15fr .85fr;gap:38px;align-items:center}.eyebrow{color:var(--lime);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:1.8px}.hero h1{font-size:clamp(38px,5vw,62px);line-height:1.04;letter-spacing:-2.5px;margin:15px 0 18px;max-width:650px}.hero p{color:#d8e8df;font-size:17px;max-width:600px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.btn{border:0;border-radius:12px;padding:13px 18px;font-weight:750;background:var(--lime);color:#163d2d}.btn.secondary{background:#ffffff12;border:1px solid #ffffff50;color:white}.hero-card{background:#fff;color:var(--ink);border-radius:22px;padding:24px;box-shadow:0 20px 50px #001d1433;transform:rotate(1deg)}.hc-top{display:flex;justify-content:space-between;align-items:center;font-weight:800}.pill{font-size:11px;padding:5px 9px;border-radius:99px;background:var(--mint);color:var(--green);font-weight:800}.score{display:flex;align-items:center;gap:16px;margin:23px 0}.circle{width:84px;height:84px;border-radius:50%;border:8px solid #e5eee8;border-top-color:var(--green2);display:grid;place-items:center;font-size:24px;font-weight:850}.small{font-size:12px;color:var(--muted)}.bar{height:7px;border-radius:9px;background:#e7eee9;overflow:hidden;margin:8px 0 14px}.bar span{display:block;height:100%;background:var(--green2);width:62%}.signal{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:13px}.dot{width:9px;height:9px;border-radius:50%;background:#e4a43a;margin-top:5px;flex-shrink:0}.section{padding:42px 0}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:23px}.section h2{font-size:29px;letter-spacing:-.9px;margin:0 0 7px}.sub{color:var(--muted);margin:0}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:32px}.step{border:1px solid var(--line);background:white;padding:15px;border-radius:15px}.step b{display:block;margin:7px 0 3px}.step .num{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--mint);color:var(--green);font-weight:850}.step small{color:var(--muted)}.workspace{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:24px}.panel h3{font-size:20px;margin:0 0 5px}.panelintro{color:var(--muted);font-size:13px;margin:0 0 22px}.field{margin:0 0 16px}.field label{display:block;font-weight:750;font-size:13px;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;border:1px solid #d5e1d9;background:#fbfdfb;border-radius:11px;padding:12px 13px;color:var(--ink);outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #21765a18}.field textarea{min-height:88px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{font-size:12px;color:var(--muted);margin-top:5px}.fullbtn{width:100%;background:var(--green);color:white;border:0;border-radius:12px;padding:14px;font-weight:800}.result{position:sticky;top:15px}.empty{padding:25px 0;text-align:center}.emptyicon{font-size:32px;background:var(--mint);border-radius:17px;width:62px;height:62px;display:grid;place-items:center;margin:0 auto 13px}.empty h4{margin:0 0 7px;font-size:18px}.empty p{color:var(--muted);font-size:13px;max-width:320px;margin:0 auto 18px}.resulthead{display:flex;justify-content:space-between;align-items:center}.grade{display:flex;align-items:center;gap:14px;margin:18px 0;padding:15px;background:var(--mint);border-radius:15px}.grade strong{font-size:32px;letter-spacing:-1px}.grade p{margin:0;font-size:13px}.resultitem{padding:14px 0;border-bottom:1px solid var(--line)}.resultitem:last-child{border-bottom:0}.resultitem b{display:flex;gap:8px;align-items:center}.resultitem p{color:var(--muted);font-size:13px;margin:5px 0 0}.status{font-size:11px;font-weight:800;border-radius:99px;padding:4px 8px;margin-left:auto}.status.low{background:var(--amber);color:#8a5a08}.status.ok{background:var(--mint);color:var(--green)}.status.risk{background:var(--red);color:#a33d30}.disclaimer{font-size:11px;color:var(--muted);margin-top:14px}.evidence{margin-top:22px;border:1px dashed #bdcec2;border-radius:14px;padding:14px;background:#fbfdfb}.evidence h4{margin:0 0 7px}.evidence p{font-size:12px;color:var(--muted);margin:0}.featuregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.feature .ico{font-size:22px}.feature h3{font-size:16px;margin:12px 0 5px}.feature p{font-size:13px;color:var(--muted);margin:0}.footer{background:#102f24;color:#e2eee7;padding:25px 0;margin-top:30px}.footrow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172a23;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:10;box-shadow:0 8px 28px #0002}.rtl{direction:rtl}.rtl .hero h1,.rtl .hero p,.rtl .sectionhead,.rtl .field label{text-align:start}.rtl .status{margin-left:0;margin-right:auto}.rtl .navright{flex-direction:row}.rtl .hero-card{transform:rotate(-1deg)}
 @media(max-width:850px){.hero,.workspace{grid-template-columns:1fr}.hero{padding:38px 0 45px}.hero-card{transform:none;max-width:540px}.steps{grid-template-columns:repeat(2,1fr)}.result{position:static}.featuregrid{grid-template-columns:1fr 1fr}}@media(max-width:540px){.shell{padding:0 15px}.nav{height:66px}.brand{font-size:18px}.signin{display:none}.hero h1{letter-spacing:-1.5px}.hero p{font-size:15px}.panel{padding:17px}.two,.featuregrid{grid-template-columns:1fr}.sectionhead{align-items:start;flex-direction:column}.steps{gap:8px}.step{padding:12px}.hero-card{padding:18px}}
@@ -12,7 +135,262 @@
 <div class="panel result" id="resultPanel"><div class="resulthead"><div><h3 data-i="resultTitle">Validation report</h3><p class="panelintro" style="margin:4px 0 0" data-i="resultIntro">Your evidence-led next steps appear here.</p></div><span class="pill" id="reportPill" data-i="waiting">WAITING</span></div><div id="report"><div class="empty"><div class="emptyicon">⌕</div><h4 data-i="emptyTitle">Your idea, examined carefully</h4><p data-i="emptyText">Complete the profile and generate a first-pass assessment, risk map and customer experiment plan.</p></div></div></div></div></section>
 <section class="section shell"><div class="sectionhead"><div><h2 data-i="featureTitle">What ValidateX evaluates</h2><p class="sub" data-i="featureSub">A wider view than “is this idea good?”</p></div></div><div class="featuregrid"><div class="feature"><div class="ico">⌕</div><h3 data-i="feat1">Market & demand</h3><p data-i="feat1t">Define your market, customer segment, buying triggers and evidence needed to estimate demand.</p></div><div class="feature"><div class="ico">♙</div><h3 data-i="feat2">Founder–market fit</h3><p data-i="feat2t">Compare your skills, experience, network, available time and gaps against the work required.</p></div><div class="feature"><div class="ico">⚖</div><h3 data-i="feat3">Competition & differentiation</h3><p data-i="feat3t">Map direct competitors, substitutes and your reason to be chosen. Research claims need sources.</p></div><div class="feature"><div class="ico">◈</div><h3 data-i="feat4">Business model & costs</h3><p data-i="feat4t">Explore pricing, cost drivers, monetization, feasibility and key assumptions to verify.</p></div><div class="feature"><div class="ico">✓</div><h3 data-i="feat5">Evidence quality</h3><p data-i="feat5t">Distinguish customer behavior and primary sources from opinions, guesses and unsupported claims.</p></div><div class="feature"><div class="ico">➜</div><h3 data-i="feat6">Next experiments</h3><p data-i="feat6t">Get a low-cost plan: interviews, landing-page tests, prototype trials or pre-sale experiments.</p></div></div></section></main>
 <footer class="footer"><div class="shell footrow"><span><b>ValidateX</b> · <span data-i="tagline">Evidence before investment.</span></span><span data-i="footnote">Bilingual prototype · Scores are guidance, not guarantees.</span></div></footer><div class="toast" id="toast"></div>
+<button class="ai-launch" id="aiLaunch">
+  ✦ Ask ValidateX AI
+</button>
+
+<div class="ai-chat" id="aiChat">
+
+  <div class="ai-header">
+    <div>
+      <strong>ValidateX AI</strong>
+      <div style="font-size:11px">Powered by Groq</div>
+    </div>
+    <button id="aiClose">×</button>
+  </div>
+
+  <div class="ai-settings">
+    <input
+      type="password"
+      id="groqKey"
+      placeholder="Enter your Groq API key"
+      autocomplete="off"
+    >
+
+    <select id="groqModel">
+      <option value="llama-3.3-70b-versatile">
+        Llama 3.3 70B
+      </option>
+      <option value="llama-3.1-8b-instant">
+        Llama 3.1 8B
+      </option>
+      <option value="openai/gpt-oss-120b">
+        GPT OSS 120B
+      </option>
+    </select>
+
+    <small style="color:#64756d">
+      Private local testing only. Do not publish your API key.
+    </small>
+  </div>
+
+  <div class="ai-messages" id="aiMessages">
+    <div class="ai-message bot">
+      Hello! I'm your ValidateX AI assistant.
+      Ask me about your business idea, market, customers or competitors.
+    </div>
+  </div>
+
+  <form class="ai-input-area" id="aiForm">
+    <textarea
+      id="aiInput"
+      rows="2"
+      placeholder="Ask anything..."
+    ></textarea>
+    <button id="aiSend" type="submit">Send</button>
+  </form>
+
+</div>
 <script>
+
+const ai = id => document.getElementById(id);
+
+let chatHistory = [];
+
+const groqKey = ai("groqKey");
+const groqModel = ai("groqModel");
+
+// Restore saved settings
+groqKey.value = localStorage.getItem("validatex_groq_key") || "";
+groqModel.value = localStorage.getItem("validatex_groq_model")
+  || "llama-3.3-70b-versatile";
+
+groqKey.addEventListener("change", () => {
+  localStorage.setItem("validatex_groq_key", groqKey.value.trim());
+});
+
+groqModel.addEventListener("change", () => {
+  localStorage.setItem("validatex_groq_model", groqModel.value);
+});
+
+// Open and close chat
+ai("aiLaunch").onclick = () => {
+  ai("aiChat").classList.toggle("open");
+};
+
+ai("aiClose").onclick = () => {
+  ai("aiChat").classList.remove("open");
+};
+
+// Display messages safely
+function addMessage(role, text, error = false) {
+  const div = document.createElement("div");
+
+  div.className =
+    "ai-message " + role + (error ? " error" : "");
+
+  div.textContent = text;
+
+  ai("aiMessages").appendChild(div);
+  ai("aiMessages").scrollTop = ai("aiMessages").scrollHeight;
+
+  return div;
+}
+
+// Get business idea details from your existing form
+function getBusinessContext() {
+  const fields = [
+    ["Business idea", "idea"],
+    ["Problem", "problem"],
+    ["Target customer", "customer"],
+    ["Location", "location"],
+    ["Solution", "solution"],
+    ["Competitors", "competition"],
+    ["Revenue model", "revenue"],
+    ["Skills", "skills"],
+    ["Budget", "budget"],
+    ["Business stage", "stage"],
+    ["Existing evidence", "evidence"]
+  ];
+
+  return fields.map(([label, id]) => {
+    const element = document.getElementById(id);
+    return `${label}: ${element?.value || "Not provided"}`;
+  }).join("\n");
+}
+
+// Send message to Groq
+ai("aiForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const input = ai("aiInput");
+  const message = input.value.trim();
+  const key = groqKey.value.trim();
+
+  if (!message) return;
+
+  if (!key) {
+    addMessage(
+      "bot",
+      "Please enter your Groq API key in the settings above.",
+      true
+    );
+    return;
+  }
+
+  localStorage.setItem("validatex_groq_key", key);
+
+  addMessage("user", message);
+  input.value = "";
+
+  chatHistory.push({
+    role: "user",
+    content: message
+  });
+
+  const sendButton = ai("aiSend");
+  sendButton.disabled = true;
+  sendButton.textContent = "Thinking...";
+
+  const loading = addMessage("bot", "Thinking...");
+
+  const languageInstruction = lang === "ar"
+    ? "Always answer in Arabic."
+    : "Always answer in English.";
+
+  const systemPrompt = `
+You are ValidateX AI, an expert business research
+and startup validation assistant.
+
+${languageInstruction}
+
+Help users with:
+- Business idea validation
+- Market research
+- Customer analysis
+- Competitor analysis
+- Business models
+- Pricing strategies
+- Startup costs
+- Marketing strategies
+- Risk analysis
+- Customer interviews
+- MVP planning
+
+Use the user's business information below:
+
+${getBusinessContext()}
+
+Be practical, detailed and honest.
+Never invent statistics, research sources or market facts.
+Clearly distinguish assumptions from verified evidence.
+`;
+
+  try {
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + key
+        },
+        body: JSON.stringify({
+          model: groqModel.value,
+          messages: [
+            {
+              role: "system",
+              content: systemPrompt
+            },
+            ...chatHistory.slice(-16)
+          ],
+          temperature: 0.5,
+          max_tokens: 1200
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error?.message || "Groq API request failed"
+      );
+    }
+
+    const answer =
+      data.choices?.[0]?.message?.content;
+
+    if (!answer) {
+      throw new Error("No answer returned by the model.");
+    }
+
+    loading.textContent = answer;
+
+    chatHistory.push({
+      role: "assistant",
+      content: answer
+    });
+
+  } catch (error) {
+    loading.classList.add("error");
+    loading.textContent = "Error: " + error.message;
+    chatHistory.pop();
+
+  } finally {
+    sendButton.disabled = false;
+    sendButton.textContent = "Send";
+  }
+});
+
+// Enter to send; Shift+Enter for a new line
+ai("aiInput").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    ai("aiForm").requestSubmit();
+  }
+});
+
 const T={en:{signin:'Start validating ↗',eyebrow:'RESEARCH BEFORE YOU RISK',headline:'Turn your business idea into an evidence-backed decision.',heroText:'Evaluate your market, customer problem, competition, skills and budget. Find the riskiest assumptions and the next experiment to run—before you invest.',start:'Validate an idea →',howbtn:'How it works',sample:'Example validation snapshot',demo:'DEMO',signalTitle:'Promising, not proven',signalText:'Illustrative score · not live research',signalFoot:'Customer evidence is the missing piece',sig1:'Market demand',sig1t:'Some signals; quantify the market',sig2:'Founder fit',sig2t:'Skills and resources need mapping',sig3:'Customer proof',sig3t:'Interview potential buyers next',howTitle:'From idea to evidence',howSub:'A practical workflow, not a magic yes/no prediction.',s1:'Describe your idea',s1t:'Problem, customer and solution',s2:'Assess your fit',s2t:'Skills, time, budget and access',s3:'Investigate the market',s3t:'Alternatives, demand and risks',s4:'Run a test',s4t:'Get real customer evidence',toolTitle:'Validate your business idea',toolSub:'Fill in what you know. Unknown answers are useful signals, too.',local:'Runs in your browser · no API required',ideaTitle:'Your idea profile',ideaIntro:'Be specific. The clearer the assumptions, the better your validation plan.',fIdea:'1. What is your business idea? *',fProblem:'2. What problem does it solve? *',fCustomer:'3. Target customer *',fLocation:'4. Target market / location',fSolution:'5. Your solution and value',fCompetition:'6. Competitors / alternatives',fRevenue:'7. How will it earn money?',choose:'Choose a model',sub:'Subscription',oneoff:'One-time purchase',commission:'Commission / marketplace',service:'Service / consulting',ads:'Advertising',unknown:'Not sure yet',fSkills:'8. Your relevant skills and experience',fBudget:'9. Available startup budget',notknown:'Not decided',zero:'Zero / bootstrap',low:'Under $500',mid:'$500–$5,000',high:'Over $5,000',fStage:'10. Current stage',stageIdea:'Idea only',stageResearch:'Researching',stagePrototype:'Prototype / MVP',stageCustomers:'Have customers',stageRevenue:'Already earning',fEvidence:'11. What evidence do you already have?',evidenceHint:'Separate what you observed from what you assume.',analyze:'Analyze my idea →',privacy:'Prototype note: this demo analyzes the information you enter locally. It does not fetch live web research or save your data to an account.',resultTitle:'Validation report',resultIntro:'Your evidence-led next steps appear here.',waiting:'WAITING',emptyTitle:'Your idea, examined carefully',emptyText:'Complete the profile and generate a first-pass assessment, risk map and customer experiment plan.',featureTitle:'What ValidateX evaluates',featureSub:'A wider view than “is this idea good?”',feat1:'Market & demand',feat1t:'Define your market, customer segment, buying triggers and evidence needed to estimate demand.',feat2:'Founder–market fit',feat2t:'Compare your skills, experience, network, available time and gaps against the work required.',feat3:'Competition & differentiation',feat3t:'Map direct competitors, substitutes and your reason to be chosen. Research claims need sources.',feat4:'Business model & costs',feat4t:'Explore pricing, cost drivers, monetization, feasibility and key assumptions to verify.',feat5:'Evidence quality',feat5t:'Distinguish customer behavior and primary sources from opinions, guesses and unsupported claims.',feat6:'Next experiments',feat6t:'Get a low-cost plan: interviews, landing-page tests, prototype trials or pre-sale experiments.',tagline:'Evidence before investment.',footnote:'Bilingual prototype · Scores are guidance, not guarantees.',idea:'e.g. A bilingual booking platform for independent tutors',problem:'What frustration or need do customers have?',customer:'e.g. UAE parents',location:'e.g. UAE, Dubai first',solution:'Why would customers choose you?',competition:'Who solves this today?',skills:'What can you build, sell or deliver yourself?',evidence:'Customer interviews, waitlist, pre-orders, credible sources, sales...',reportReady:'FIRST-PASS REPORT',scoreLabel:'Readiness indicator',notVerdict:'Not a success probability',strengths:'Positive signals',risks:'Key uncertainties',next:'Recommended next experiments',market:'Market clarity',problemScore:'Problem clarity',fit:'Founder fit',proof:'Evidence quality',model:'Business model',high:'Strong inputs',medium:'Needs detail',low:'Unclear / unproven',strength1:'You have identified a target customer.',strength2:'You have described a customer problem.',strength3:'Relevant skills may help you test cheaply.',riskCustomer:'The target customer is broad or not specific enough.',riskProblem:'The customer problem is not clearly described.',riskCompetitor:'Competitors or substitutes are not mapped yet.',riskSkills:'Founder skills and execution gaps need more detail.',riskModel:'The revenue model is still undecided.',riskEvidence:'No concrete customer evidence has been entered.',riskMarket:'The target market needs to be narrowed and researched.',test1:'Interview 5–8 people in the target segment. Ask about their last real attempt to solve this problem—not whether they like your idea.',test2:'List 5 direct competitors and 3 substitutes. Compare price, audience, reviews, and unmet needs; save links and dates for each claim.',test3:'Create a one-page offer or landing page with a clear price. Measure qualified sign-ups or willingness to book—not just likes.',test4:'Run a manual or no-code pilot with 3 potential customers before building the full product.',test5:'Write down the 3 riskiest assumptions and define what evidence would confirm or reject each one.',test6:'Estimate a basic unit model: price per sale, delivery cost, monthly fixed costs, and number of sales needed to break even.',test7:'Map your skill gaps, weekly time, access to customers, and what you can validate without spending.',warning:'This is a rule-based first-pass assessment, not live market research or financial/legal advice. The score reflects completeness and early signals—not the probability of success.',copy:'Copy report',copied:'Report copied',missing:'Please complete the idea, problem and target customer fields.',good:'More complete',some:'Partly defined',none:'Needs evidence',researchLabel:'Research checklist',researchText:'For every market claim, record the source URL, publisher, publication date, the exact claim supported, and confidence. Prefer official statistics, customer interviews and observed behavior over unsourced summaries.'},ar:{signin:'ابدأ التحقق ↗',eyebrow:'ابحث قبل أن تخاطر',headline:'حوّل فكرة مشروعك إلى قرار يستند إلى الأدلة.',heroText:'قيّم السوق ومشكلة العميل والمنافسة والمهارات والميزانية. اكتشف الافتراضات الأكثر خطورة والتجربة التالية التي ينبغي تنفيذها قبل الاستثمار.',start:'تحقّق من فكرة →',howbtn:'كيف يعمل؟',sample:'مثال توضيحي لنتيجة التقييم',demo:'توضيحي',signalTitle:'واعدة لكنها غير مثبتة',signalText:'درجة توضيحية وليست بحثاً مباشراً',signalFoot:'الدليل من العملاء هو العنصر الناقص',sig1:'طلب السوق',sig1t:'مؤشرات أولية؛ يلزم قياس السوق',sig2:'ملاءمة المؤسس',sig2t:'يلزم تحديد المهارات والموارد',sig3:'إثبات من العملاء',sig3t:'الخطوة التالية مقابلة العملاء المحتملين',howTitle:'من الفكرة إلى الدليل',howSub:'خطوات عملية، وليست تنبؤاً سحرياً بالنجاح أو الفشل.',s1:'اشرح فكرتك',s1t:'المشكلة والعميل والحل',s2:'قيّم مدى ملاءمتك',s2t:'المهارات والوقت والميزانية والعلاقات',s3:'ادرس السوق',s3t:'البدائل والطلب والمخاطر',s4:'نفّذ تجربة',s4t:'اجمع أدلة حقيقية من العملاء',toolTitle:'تحقّق من فكرة مشروعك',toolSub:'أدخل المعلومات المتوفرة لديك. عدم معرفة بعض الإجابات مؤشر مفيد أيضاً.',local:'يعمل في المتصفح · لا يتطلب واجهة API',ideaTitle:'ملف فكرة المشروع',ideaIntro:'كن محدداً؛ كلما اتضحت الافتراضات تحسنت خطة التحقق.',fIdea:'١. ما فكرة مشروعك؟ *',fProblem:'٢. ما المشكلة التي يحلها؟ *',fCustomer:'٣. من العميل المستهدف؟ *',fLocation:'٤. السوق أو الموقع المستهدف',fSolution:'٥. الحل والقيمة المقدمة',fCompetition:'٦. المنافسون أو البدائل',fRevenue:'٧. كيف سيحقق المشروع الإيرادات؟',choose:'اختر نموذجاً',sub:'اشتراك',oneoff:'شراء لمرة واحدة',commission:'عمولة أو سوق إلكتروني',service:'خدمات أو استشارات',ads:'إعلانات',unknown:'لم أحدد بعد',fSkills:'٨. مهاراتك وخبراتك ذات الصلة',fBudget:'٩. ميزانية بدء المشروع',notknown:'لم أحدد بعد',zero:'صفر / تمويل ذاتي',low:'أقل من ٥٠٠ دولار',mid:'٥٠٠–٥٬٠٠٠ دولار',high:'أكثر من ٥٬٠٠٠ دولار',fStage:'١٠. المرحلة الحالية',stageIdea:'فكرة فقط',stageResearch:'بحث ودراسة',stagePrototype:'نموذج أولي / منتج أولي',stageCustomers:'لدي عملاء',stageRevenue:'بدأ تحقيق الإيرادات',fEvidence:'١١. ما الأدلة المتوفرة لديك؟',evidenceHint:'ميّز بين ما لاحظته فعلياً وما تفترضه.',analyze:'حلّل فكرتي ←',privacy:'ملاحظة: يحلل هذا النموذج المعلومات المدخلة محلياً. لا يجري بحثاً مباشراً على الويب ولا يحفظ بياناتك في حساب.',resultTitle:'تقرير التحقق',resultIntro:'ستظهر هنا الخطوات التالية المبنية على الأدلة.',waiting:'بانتظار البيانات',emptyTitle:'فكرتك قيد التقييم',emptyText:'أكمل الملف للحصول على تقييم أولي وخريطة للمخاطر وخطة تجارب مع العملاء.',featureTitle:'ما الذي يقيّمه ValidateX؟',featureSub:'رؤية أوسع من سؤال «هل الفكرة جيدة؟»',feat1:'السوق والطلب',feat1t:'حدّد السوق وشريحة العملاء ودوافع الشراء والأدلة اللازمة لتقدير الطلب.',feat2:'ملاءمة المؤسس للسوق',feat2t:'قارن مهاراتك وخبرتك وعلاقاتك ووقتك المتاح بالعمل المطلوب.',feat3:'المنافسة والتميّز',feat3t:'حدّد المنافسين المباشرين والبدائل وسبب اختيار العملاء لك. تحتاج الادعاءات إلى مصادر.',feat4:'نموذج العمل والتكاليف',feat4t:'استكشف التسعير ومحركات التكلفة وتحقيق الإيرادات والافتراضات الواجب التحقق منها.',feat5:'جودة الأدلة',feat5t:'ميّز بين سلوك العملاء والمصادر الأصلية وبين الآراء والتخمينات والادعاءات غير المدعومة.',feat6:'التجارب التالية',feat6t:'احصل على خطة منخفضة التكلفة: مقابلات أو صفحة تسجيل أو تجربة نموذج أولي أو اختبار البيع المسبق.',tagline:'الدليل قبل الاستثمار.',footnote:'نموذج أولي ثنائي اللغة · التقييم إرشادي وليس ضماناً.',idea:'مثال: منصة حجز ثنائية اللغة للمدرسين المستقلين',problem:'ما الحاجة أو الصعوبة التي يواجهها العميل؟',customer:'مثال: أولياء الأمور في الإمارات',location:'مثال: الإمارات، دبي أولاً',solution:'لماذا سيختارك العملاء؟',competition:'من يقدم حلاً لهذه المشكلة اليوم؟',skills:'ما الذي يمكنك بناؤه أو بيعه أو تقديمه بنفسك؟',evidence:'مقابلات، قائمة انتظار، طلبات مسبقة، مصادر موثوقة، مبيعات...',reportReady:'تقرير أولي',scoreLabel:'مؤشر الجاهزية',notVerdict:'ليس احتمالاً للنجاح',strengths:'مؤشرات إيجابية',risks:'أهم نقاط عدم اليقين',next:'التجارب التالية المقترحة',market:'وضوح السوق',problemScore:'وضوح المشكلة',fit:'ملاءمة المؤسس',proof:'جودة الأدلة',model:'نموذج العمل',high:'مدخلات قوية',medium:'تحتاج إلى تفاصيل',low:'غير واضحة / غير مثبتة',strength1:'تم تحديد العميل المستهدف.',strength2:'تم وصف مشكلة يواجهها العميل.',strength3:'قد تساعد المهارات ذات الصلة في الاختبار بتكلفة منخفضة.',riskCustomer:'شريحة العملاء واسعة أو غير محددة بما يكفي.',riskProblem:'لم توصف مشكلة العميل بوضوح.',riskCompetitor:'لم يتم تحديد المنافسين أو البدائل بعد.',riskSkills:'تحتاج مهارات المؤسس والفجوات التنفيذية إلى تفاصيل.',riskModel:'لم يتم تحديد نموذج الإيرادات بعد.',riskEvidence:'لم تُدخل أدلة ملموسة من العملاء.',riskMarket:'يحتاج السوق المستهدف إلى تضييق النطاق والبحث.',test1:'أجرِ مقابلات مع ٥–٨ أشخاص من الشريحة المستهدفة. اسأل عن آخر مرة حاولوا فيها حل المشكلة فعلياً، لا عن إعجابهم بالفكرة.',test2:'حدّد ٥ منافسين مباشرين و٣ بدائل. قارن الأسعار والجمهور والتقييمات والاحتياجات غير المخدومة، واحفظ رابط وتاريخ كل مصدر.',test3:'أنشئ عرضاً من صفحة واحدة أو صفحة تسجيل بسعر واضح. قِس التسجيلات الجادة أو الاستعداد للحجز، وليس الإعجابات فقط.',test4:'نفّذ تجربة يدوية أو باستخدام أدوات بلا برمجة مع ٣ عملاء محتملين قبل بناء المنتج كاملاً.',test5:'اكتب أكثر ٣ افتراضات خطورة وحدد الدليل الذي سيؤكد أو ينفي كل افتراض.',test6:'قدّر اقتصاديات الوحدة الأساسية: سعر البيع وتكلفة تقديمه والتكاليف الشهرية وعدد المبيعات اللازم للتعادل.',test7:'حدّد فجوات المهارات والوقت الأسبوعي وإمكانية الوصول للعملاء وما يمكنك اختباره دون إنفاق.',warning:'هذا تقييم أولي قائم على قواعد، وليس بحثاً مباشراً للسوق أو نصيحة مالية أو قانونية. تعكس الدرجة اكتمال المعلومات والمؤشرات الأولية، لا احتمال النجاح.',copy:'نسخ التقرير',copied:'تم نسخ التقرير',missing:'يرجى إدخال الفكرة والمشكلة والعميل المستهدف.',good:'مكتمل بدرجة جيدة',some:'محدد جزئياً',none:'يحتاج إلى أدلة',researchLabel:'قائمة التحقق البحثية',researchText:'لكل ادعاء عن السوق، سجّل رابط المصدر والجهة الناشرة وتاريخ النشر والادعاء الذي يدعمه ومستوى الثقة. فضّل الإحصاءات الرسمية ومقابلات العملاء والسلوك الملحوظ على الملخصات بلا مصادر.'}};
 let lang='en';function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';document.body.classList.toggle('rtl',l==='ar');document.querySelectorAll('[data-i]').forEach(el=>{let k=el.dataset.i;if(T[l][k])el.textContent=T[l][k]});document.querySelectorAll('[data-ph]').forEach(el=>{let k=el.dataset.ph;if(T[l][k])el.placeholder=T[l][k]});document.getElementById('langBtn').textContent=l==='en'?'العربية':'English';}document.getElementById('langBtn').addEventListener('click',()=>setLang(lang==='en'?'ar':'en'));
 const $=id=>document.getElementById(id);function has(id){return $(id).value.trim().length>0}function reportText(){let d=T[lang],idea=$('idea').value.trim(),problem=$('problem').value.trim(),customer=$('customer').value.trim(),location=$('location').value.trim(),solution=$('solution').value.trim(),comp=$('competition').value.trim(),revenue=$('revenue').value,skills=$('skills').value.trim(),budget=$('budget').value,stage=$('stage').value,evidence=$('evidence').value.trim();let pts=0;pts+=idea?10:0;pts+=problem?15:0;pts+=customer?15:0;pts+=location?7:0;pts+=solution?8:0;pts+=comp?8:0;pts+=revenue&&revenue!=='unknown'?8:0;pts+=skills?10:0;pts+=budget!=='unknown'?5:0;pts+=evidence?14:0;pts+=stage!=='idea'?5:0;pts=Math.min(100,pts);let grade=pts>=70?d.high:pts>=42?d.medium:d.low;let strengths=[];if(customer)strengths.push(d.strength1);if(problem)strengths.push(d.strength2);if(skills)strengths.push(d.strength3);if(!strengths.length)strengths.push(d.riskCustomer);let risks=[];if(!customer)risks.push(d.riskCustomer);if(!problem)risks.push(d.riskProblem);if(!comp)risks.push(d.riskCompetitor);if(!skills)risks.push(d.riskSkills);if(!revenue||revenue==='unknown')risks.push(d.riskModel);if(!evidence)risks.push(d.riskEvidence);if(!location)risks.push(d.riskMarket);let tests=[];if(!evidence)tests.push(d.test1);if(!comp)tests.push(d.test2);if(!solution)tests.push(d.test3);if(stage==='idea'||stage==='research')tests.push(d.test4);tests.push(d.test5);if(!revenue||revenue==='unknown'||budget==='unknown')tests.push(d.test6);if(!skills)tests.push(d.test7);if(tests.length>5)tests=tests.slice(0,5);let esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let html=`<div class="grade"><strong>${pts}</strong><div><b>${d.scoreLabel}</b><p>${grade} · ${d.notVerdict}</p><div class="bar"><span style="width:${pts}%"></span></div></div></div><div class="resultitem"><b>${d.strengths}</b>${strengths.map(x=>`<p>✓ ${esc(x)}</p>`).join('')}</div><div class="resultitem"><b>${d.risks}</b>${risks.map(x=>`<p>! ${esc(x)}</p>`).join('')}</div><div class="resultitem"><b>${d.next}</b>${tests.map((x,i)=>`<p><b>${i+1}.</b> ${esc(x)}</p>`).join('')}</div><div class="evidence"><h4>${d.researchLabel}</h4><p>${d.researchText}</p></div><p class="disclaimer">${d.warning}</p><button class="fullbtn" type="button" id="copyReport" style="margin-top:12px">${d.copy}</button>`;$('report').innerHTML=html;$('reportPill').textContent=d.reportReady;$('copyReport').onclick=()=>{let txt=`ValidateX\n${idea}\n\n${d.scoreLabel}: ${pts}/100 (${grade})\n\n${d.strengths}\n${strengths.join('\n')}\n\n${d.risks}\n${risks.join('\n')}\n\n${d.next}\n${tests.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n${d.warning}`;navigator.clipboard?.writeText(txt).then(()=>toast(d.copied)).catch(()=>fallbackCopy(txt));if(!navigator.clipboard)fallbackCopy(txt)};return {pts,grade,idea,problem,customer,location,solution,comp,revenue,skills,budget,stage,evidence}}
