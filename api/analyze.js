@@ -22,7 +22,7 @@ async function llmJSON(system, user, maxTokens = 1500) {
       temperature: 0.2,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: system + "\\nReturn ONLY valid JSON. No prose, no markdown fences." },
+        { role: "system", content: system + "\nReturn ONLY valid JSON. No prose, no markdown fences." },
         { role: "user", content: user },
       ],
     }),
