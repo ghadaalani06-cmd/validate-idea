@@ -43,7 +43,7 @@ No build tools are required for the HTML interface. The AI endpoints run as Verc
 1. Upload the project to a GitHub repository.
 2. Import the repository into Vercel.
 3. Deploy the project.
-4. In Vercel, open **Project → Settings → Environment Variables** and add `OPENROUTER_API_KEY` with a key from [OpenRouter Console](https://console.OpenRouter.com/keys). Optionally add `OPENROUTER_MODEL` and `OPENROUTER_MODEL` (default: `llama-3.3-70b-versatile`).
+4. In Vercel, open **Project → Settings → Environment Variables** and add `OPENROUTER_API_KEY` with a key from [OpenRouter Console](https://openrouter.ai/keys). The app selects `openrouter/free`, which routes to an available free model. Free model availability and rate limits can change; the current free tier is limited (typically 50 requests/day).
 5. Redeploy after saving the variables.
 6. Open the generated URL to test the application.
 
@@ -78,14 +78,13 @@ The bilingual interface calls `/api/analyze` for the six-dimension AI assessment
 - [ ] Add competitor discovery and comparison
 - [ ] Implement market sizing with transparent assumptions
 - [ ] Add founder skills and resource-gap analysis
-- [ ] Integrate an AI analysis engine
 - [ ] Add customer interview and experiment tracking
 - [ ] Improve accessibility and mobile experience
 - [ ] Deploy a production-ready version
 
 ## Cost-Conscious Development
 
-The prototype is designed to begin with minimal infrastructure. Hosting and OpenRouter inference may have usage limits or costs depending on the selected services and plans. Keep the OpenRouter key in Vercel Environment Variables only; never commit it or paste it into the browser.
+The prototype is designed to begin with minimal infrastructure. The AI endpoints are configured to use OpenRouter's free-model router (`openrouter/free`), not paid model IDs. Free models are rate-limited and may be temporarily unavailable; no hosted API can promise unlimited free usage. Keep the OpenRouter key in Vercel Environment Variables only; never commit it or paste it into the browser.
 
 ## Contributing
 
