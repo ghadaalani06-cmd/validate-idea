@@ -1,1 +1,11 @@
-{ "outputDirectory": "public", "functions": { "api/analyze.js": { "maxDuration": 60 } } }
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/analyze.js": {
+      "maxDuration": 60
+    },
+    "api/chat.js": {
+      "maxDuration": 30
+    }
+  }
+}
