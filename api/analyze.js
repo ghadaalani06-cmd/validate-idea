@@ -5,32 +5,31 @@
 // The LLM gives evidence-based sub-scores; the math + verdict rules are plain code,
 // so results are consistent and explainable (no "vibes" verdicts).
 
-const MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+const MODEL = "openrouter/free";
 
 // ---------- 1. LLM helper (returns parsed JSON) ----------
 async function llmJSON(system, user, maxTokens = 1500) {
-  if (!process.env.GROQ_API_KEY) throw new Error("GROQ_API_KEY is not configured");
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+  if (!process.env.OPENROUTER_API_KEY) throw new Error("OPENROUTER_API_KEY is not configured");
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
     },
     body: JSON.stringify({
       model: MODEL,
       max_tokens: maxTokens,
       temperature: 0.2,
-      response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: system + "\nReturn ONLY valid JSON. No prose, no markdown fences." },
+        { role: "system", content: system + "\nReturn ONLY valid JSON. No prose, no markdown fences. Ensure the response is a single valid JSON object." },
         { role: "user", content: user },
       ],
     }),
   });
-  if (!res.ok) throw new Error(`Groq error ${res.status}: ${await res.text()}`);
+  if (!res.ok) throw new Error(`OpenRouter error ${res.status}: ${await res.text()}`);
   const data = await res.json();
   const output = data.choices?.[0]?.message?.content;
-  if (!output) throw new Error("Groq returned an empty response");
+  if (!output) throw new Error("OpenRouter returned an empty response");
   return JSON.parse(output.replace(/```json|```/g, "").trim());
 }
 
@@ -162,7 +161,7 @@ function allowRequest(req) {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  if (!process.env.GROQ_API_KEY) return res.status(503).json({ error: "AI service is not configured yet. Add GROQ_API_KEY in Vercel." });
+  if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({ error: "AI service is not configured yet. Add OPENROUTER_API_KEY in Vercel." });
   if (!allowRequest(req)) return res.status(429).json({ error: "Too many requests. Please wait a few minutes and try again." });
 
   const { idea, previousId, evidence } = req.body || {};
@@ -174,6 +173,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ ...result, previousId: previousId || null });
   } catch (error) {
     console.error("ValidateX analysis error:", error);
-    return res.status(500).json({ error: "Analysis failed. Check the Groq configuration and try again." });
+    return res.status(500).json({ error: "Analysis failed. Check the OpenRouter configuration and try again." });
   }
 }
