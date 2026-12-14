@@ -15,8 +15,8 @@ function allowRequest(req) {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  if (!process.env.GROQ_API_KEY) {
-    return res.status(503).json({ error: "AI service is not configured yet. Add GROQ_API_KEY in Vercel." });
+  if (!process.env.OPENROUTER_API_KEY) {
+    return res.status(503).json({ error: "AI service is not configured yet. Add OPENROUTER_API_KEY in Vercel." });
   }
   if (!allowRequest(req)) {
     return res.status(429).json({ error: "Too many messages. Please wait a few minutes and try again." });
@@ -50,14 +50,14 @@ ${context}
 Be practical, honest and specific. Never invent statistics, citations, sources or market facts. Clearly label assumptions and explain what evidence would verify them. Do not present a score as a probability of success.`;
 
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
       },
       body: JSON.stringify({
-        model: process.env.GROQ_CHAT_MODEL || process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        model: "openrouter/free",
         messages: [
           { role: "system", content: system },
           ...safeHistory,
@@ -70,7 +70,7 @@ Be practical, honest and specific. Never invent statistics, citations, sources o
 
     if (!response.ok) {
       const detail = await response.text();
-      console.error("Groq chat error:", response.status, detail);
+      console.error("OpenRouter chat error:", response.status, detail);
       return res.status(502).json({ error: "The AI service could not complete your request. Please try again." });
     }
 
