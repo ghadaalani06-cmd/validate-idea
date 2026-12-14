@@ -23,7 +23,7 @@ ValidateX is a bilingual English–Arabic business idea validation platform desi
 - JavaScript
 - Vercel for deployment
 - Supabase for planned authentication and database integration
-- Groq-powered AI idea analysis and assistant chat (requires a server-side API key)
+- OpenRouter-powered AI idea analysis and assistant chat (requires a server-side API key)
 - Evidence-led scoring, assumptions and practical validation experiments
 
 ## Getting Started
@@ -43,7 +43,7 @@ No build tools are required for the HTML interface. The AI endpoints run as Verc
 1. Upload the project to a GitHub repository.
 2. Import the repository into Vercel.
 3. Deploy the project.
-4. In Vercel, open **Project → Settings → Environment Variables** and add `GROQ_API_KEY` with a key from [Groq Console](https://console.groq.com/keys). Optionally add `GROQ_MODEL` and `GROQ_CHAT_MODEL` (default: `llama-3.3-70b-versatile`).
+4. In Vercel, open **Project → Settings → Environment Variables** and add `OPENROUTER_API_KEY` with a key from [OpenRouter Console](https://console.OpenRouter.com/keys). Optionally add `OPENROUTER_MODEL` and `OPENROUTER_MODEL` (default: `llama-3.3-70b-versatile`).
 5. Redeploy after saving the variables.
 6. Open the generated URL to test the application.
 
@@ -67,7 +67,7 @@ A score is an assessment aid, not proof that a business will succeed. Market cla
 
 **Prototype stage**
 
-The bilingual interface calls `/api/analyze` for the six-dimension AI assessment and `/api/chat` for the assistant. Both endpoints use the server-side `GROQ_API_KEY`; the browser never receives the secret. AI requests are not saved to a user account in this prototype. The analysis score is decision support, not proof of demand or a probability of success.
+The bilingual interface calls `/api/analyze` for the six-dimension AI assessment and `/api/chat` for the assistant. Both endpoints use the server-side `OPENROUTER_API_KEY`; the browser never receives the secret. AI requests are not saved to a user account in this prototype. The analysis score is decision support, not proof of demand or a probability of success.
 
 ## Roadmap
 
@@ -85,7 +85,7 @@ The bilingual interface calls `/api/analyze` for the six-dimension AI assessment
 
 ## Cost-Conscious Development
 
-The prototype is designed to begin with minimal infrastructure. Hosting and Groq inference may have usage limits or costs depending on the selected services and plans. Keep the Groq key in Vercel Environment Variables only; never commit it or paste it into the browser.
+The prototype is designed to begin with minimal infrastructure. Hosting and OpenRouter inference may have usage limits or costs depending on the selected services and plans. Keep the OpenRouter key in Vercel Environment Variables only; never commit it or paste it into the browser.
 
 ## Contributing
 
