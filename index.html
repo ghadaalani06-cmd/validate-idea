@@ -150,30 +150,6 @@
     <button id="aiClose">×</button>
   </div>
 
-  <div class="ai-settings">
-    <input
-      type="password"
-      id="groqKey"
-      placeholder="Enter your Groq API key"
-      autocomplete="off"
-    >
-
-    <select id="groqModel">
-      <option value="llama-3.3-70b-versatile">
-        Llama 3.3 70B
-      </option>
-      <option value="llama-3.1-8b-instant">
-        Llama 3.1 8B
-      </option>
-      <option value="openai/gpt-oss-120b">
-        GPT OSS 120B
-      </option>
-    </select>
-
-    <small style="color:#64756d">
-      Private local testing only. Do not publish your API key.
-    </small>
-  </div>
 
   <div class="ai-messages" id="aiMessages">
     <div class="ai-message bot">
@@ -195,196 +171,74 @@
 <script>
 
 const ai = id => document.getElementById(id);
-
 let chatHistory = [];
 
-const groqKey = ai("groqKey");
-const groqModel = ai("groqModel");
+ai("aiLaunch").onclick = () => ai("aiChat").classList.toggle("open");
+ai("aiClose").onclick = () => ai("aiChat").classList.remove("open");
 
-// Restore saved settings
-groqKey.value = localStorage.getItem("validatex_groq_key") || "";
-groqModel.value = localStorage.getItem("validatex_groq_model")
-  || "llama-3.3-70b-versatile";
-
-groqKey.addEventListener("change", () => {
-  localStorage.setItem("validatex_groq_key", groqKey.value.trim());
-});
-
-groqModel.addEventListener("change", () => {
-  localStorage.setItem("validatex_groq_model", groqModel.value);
-});
-
-// Open and close chat
-ai("aiLaunch").onclick = () => {
-  ai("aiChat").classList.toggle("open");
-};
-
-ai("aiClose").onclick = () => {
-  ai("aiChat").classList.remove("open");
-};
-
-// Display messages safely
 function addMessage(role, text, error = false) {
   const div = document.createElement("div");
-
-  div.className =
-    "ai-message " + role + (error ? " error" : "");
-
+  div.className = "ai-message " + role + (error ? " error" : "");
   div.textContent = text;
-
   ai("aiMessages").appendChild(div);
   ai("aiMessages").scrollTop = ai("aiMessages").scrollHeight;
-
   return div;
 }
 
-// Get business idea details from your existing form
 function getBusinessContext() {
   const fields = [
-    ["Business idea", "idea"],
-    ["Problem", "problem"],
-    ["Target customer", "customer"],
-    ["Location", "location"],
-    ["Solution", "solution"],
-    ["Competitors", "competition"],
-    ["Revenue model", "revenue"],
-    ["Skills", "skills"],
-    ["Budget", "budget"],
-    ["Business stage", "stage"],
+    ["Business idea", "idea"], ["Problem", "problem"],
+    ["Target customer", "customer"], ["Location", "location"],
+    ["Solution", "solution"], ["Competitors", "competition"],
+    ["Revenue model", "revenue"], ["Skills", "skills"],
+    ["Budget", "budget"], ["Business stage", "stage"],
     ["Existing evidence", "evidence"]
   ];
-
   return fields.map(([label, id]) => {
     const element = document.getElementById(id);
-    return `${label}: ${element?.value || "Not provided"}`;
+    return label + ": " + (element?.value || "Not provided");
   }).join("\n");
 }
 
-// Send message to Groq
 ai("aiForm").addEventListener("submit", async event => {
   event.preventDefault();
-
   const input = ai("aiInput");
   const message = input.value.trim();
-  const key = groqKey.value.trim();
-
   if (!message) return;
-
-  if (!key) {
-    addMessage(
-      "bot",
-      "Please enter your Groq API key in the settings above.",
-      true
-    );
-    return;
-  }
-
-  localStorage.setItem("validatex_groq_key", key);
 
   addMessage("user", message);
   input.value = "";
-
-  chatHistory.push({
-    role: "user",
-    content: message
-  });
-
   const sendButton = ai("aiSend");
   sendButton.disabled = true;
-  sendButton.textContent = "Thinking...";
-
-  const loading = addMessage("bot", "Thinking...");
-
-  const languageInstruction = lang === "ar"
-    ? "Always answer in Arabic."
-    : "Always answer in English.";
-
-  const systemPrompt = `
-You are ValidateX AI, an expert business research
-and startup validation assistant.
-
-${languageInstruction}
-
-Help users with:
-- Business idea validation
-- Market research
-- Customer analysis
-- Competitor analysis
-- Business models
-- Pricing strategies
-- Startup costs
-- Marketing strategies
-- Risk analysis
-- Customer interviews
-- MVP planning
-
-Use the user's business information below:
-
-${getBusinessContext()}
-
-Be practical, detailed and honest.
-Never invent statistics, research sources or market facts.
-Clearly distinguish assumptions from verified evidence.
-`;
+  sendButton.textContent = lang === "ar" ? "جارٍ الإرسال..." : "Thinking...";
+  const loading = addMessage("bot", lang === "ar" ? "جارٍ التفكير..." : "Thinking...");
 
   try {
-    const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + key
-        },
-        body: JSON.stringify({
-          model: groqModel.value,
-          messages: [
-            {
-              role: "system",
-              content: systemPrompt
-            },
-            ...chatHistory.slice(-16)
-          ],
-          temperature: 0.5,
-          max_tokens: 1200
-        })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error?.message || "Groq API request failed"
-      );
-    }
-
-    const answer =
-      data.choices?.[0]?.message?.content;
-
-    if (!answer) {
-      throw new Error("No answer returned by the model.");
-    }
-
-    loading.textContent = answer;
-
-    chatHistory.push({
-      role: "assistant",
-      content: answer
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message,
+        history: chatHistory.slice(-12),
+        context: getBusinessContext(),
+        language: lang
+      })
     });
-
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "AI request failed");
+    loading.textContent = data.answer;
+    chatHistory.push({ role: "user", content: message });
+    chatHistory.push({ role: "assistant", content: data.answer });
+    if (chatHistory.length > 24) chatHistory = chatHistory.slice(-24);
   } catch (error) {
     loading.classList.add("error");
-    loading.textContent = "Error: " + error.message;
-    chatHistory.pop();
-
+    loading.textContent = error.message;
   } finally {
     sendButton.disabled = false;
-    sendButton.textContent = "Send";
+    sendButton.textContent = lang === "ar" ? "إرسال" : "Send";
   }
 });
 
-// Enter to send; Shift+Enter for a new line
 ai("aiInput").addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
@@ -392,8 +246,67 @@ ai("aiInput").addEventListener("keydown", event => {
   }
 });
 
-const T={en:{signin:'Start validating ↗',eyebrow:'RESEARCH BEFORE YOU RISK',headline:'Turn your business idea into an evidence-backed decision.',heroText:'Evaluate your market, customer problem, competition, skills and budget. Find the riskiest assumptions and the next experiment to run—before you invest.',start:'Validate an idea →',howbtn:'How it works',sample:'Example validation snapshot',demo:'DEMO',signalTitle:'Promising, not proven',signalText:'Illustrative score · not live research',signalFoot:'Customer evidence is the missing piece',sig1:'Market demand',sig1t:'Some signals; quantify the market',sig2:'Founder fit',sig2t:'Skills and resources need mapping',sig3:'Customer proof',sig3t:'Interview potential buyers next',howTitle:'From idea to evidence',howSub:'A practical workflow, not a magic yes/no prediction.',s1:'Describe your idea',s1t:'Problem, customer and solution',s2:'Assess your fit',s2t:'Skills, time, budget and access',s3:'Investigate the market',s3t:'Alternatives, demand and risks',s4:'Run a test',s4t:'Get real customer evidence',toolTitle:'Validate your business idea',toolSub:'Fill in what you know. Unknown answers are useful signals, too.',local:'Runs in your browser · no API required',ideaTitle:'Your idea profile',ideaIntro:'Be specific. The clearer the assumptions, the better your validation plan.',fIdea:'1. What is your business idea? *',fProblem:'2. What problem does it solve? *',fCustomer:'3. Target customer *',fLocation:'4. Target market / location',fSolution:'5. Your solution and value',fCompetition:'6. Competitors / alternatives',fRevenue:'7. How will it earn money?',choose:'Choose a model',sub:'Subscription',oneoff:'One-time purchase',commission:'Commission / marketplace',service:'Service / consulting',ads:'Advertising',unknown:'Not sure yet',fSkills:'8. Your relevant skills and experience',fBudget:'9. Available startup budget',notknown:'Not decided',zero:'Zero / bootstrap',low:'Under $500',mid:'$500–$5,000',high:'Over $5,000',fStage:'10. Current stage',stageIdea:'Idea only',stageResearch:'Researching',stagePrototype:'Prototype / MVP',stageCustomers:'Have customers',stageRevenue:'Already earning',fEvidence:'11. What evidence do you already have?',evidenceHint:'Separate what you observed from what you assume.',analyze:'Analyze my idea →',privacy:'Prototype note: this demo analyzes the information you enter locally. It does not fetch live web research or save your data to an account.',resultTitle:'Validation report',resultIntro:'Your evidence-led next steps appear here.',waiting:'WAITING',emptyTitle:'Your idea, examined carefully',emptyText:'Complete the profile and generate a first-pass assessment, risk map and customer experiment plan.',featureTitle:'What ValidateX evaluates',featureSub:'A wider view than “is this idea good?”',feat1:'Market & demand',feat1t:'Define your market, customer segment, buying triggers and evidence needed to estimate demand.',feat2:'Founder–market fit',feat2t:'Compare your skills, experience, network, available time and gaps against the work required.',feat3:'Competition & differentiation',feat3t:'Map direct competitors, substitutes and your reason to be chosen. Research claims need sources.',feat4:'Business model & costs',feat4t:'Explore pricing, cost drivers, monetization, feasibility and key assumptions to verify.',feat5:'Evidence quality',feat5t:'Distinguish customer behavior and primary sources from opinions, guesses and unsupported claims.',feat6:'Next experiments',feat6t:'Get a low-cost plan: interviews, landing-page tests, prototype trials or pre-sale experiments.',tagline:'Evidence before investment.',footnote:'Bilingual prototype · Scores are guidance, not guarantees.',idea:'e.g. A bilingual booking platform for independent tutors',problem:'What frustration or need do customers have?',customer:'e.g. UAE parents',location:'e.g. UAE, Dubai first',solution:'Why would customers choose you?',competition:'Who solves this today?',skills:'What can you build, sell or deliver yourself?',evidence:'Customer interviews, waitlist, pre-orders, credible sources, sales...',reportReady:'FIRST-PASS REPORT',scoreLabel:'Readiness indicator',notVerdict:'Not a success probability',strengths:'Positive signals',risks:'Key uncertainties',next:'Recommended next experiments',market:'Market clarity',problemScore:'Problem clarity',fit:'Founder fit',proof:'Evidence quality',model:'Business model',high:'Strong inputs',medium:'Needs detail',low:'Unclear / unproven',strength1:'You have identified a target customer.',strength2:'You have described a customer problem.',strength3:'Relevant skills may help you test cheaply.',riskCustomer:'The target customer is broad or not specific enough.',riskProblem:'The customer problem is not clearly described.',riskCompetitor:'Competitors or substitutes are not mapped yet.',riskSkills:'Founder skills and execution gaps need more detail.',riskModel:'The revenue model is still undecided.',riskEvidence:'No concrete customer evidence has been entered.',riskMarket:'The target market needs to be narrowed and researched.',test1:'Interview 5–8 people in the target segment. Ask about their last real attempt to solve this problem—not whether they like your idea.',test2:'List 5 direct competitors and 3 substitutes. Compare price, audience, reviews, and unmet needs; save links and dates for each claim.',test3:'Create a one-page offer or landing page with a clear price. Measure qualified sign-ups or willingness to book—not just likes.',test4:'Run a manual or no-code pilot with 3 potential customers before building the full product.',test5:'Write down the 3 riskiest assumptions and define what evidence would confirm or reject each one.',test6:'Estimate a basic unit model: price per sale, delivery cost, monthly fixed costs, and number of sales needed to break even.',test7:'Map your skill gaps, weekly time, access to customers, and what you can validate without spending.',warning:'This is a rule-based first-pass assessment, not live market research or financial/legal advice. The score reflects completeness and early signals—not the probability of success.',copy:'Copy report',copied:'Report copied',missing:'Please complete the idea, problem and target customer fields.',good:'More complete',some:'Partly defined',none:'Needs evidence',researchLabel:'Research checklist',researchText:'For every market claim, record the source URL, publisher, publication date, the exact claim supported, and confidence. Prefer official statistics, customer interviews and observed behavior over unsourced summaries.'},ar:{signin:'ابدأ التحقق ↗',eyebrow:'ابحث قبل أن تخاطر',headline:'حوّل فكرة مشروعك إلى قرار يستند إلى الأدلة.',heroText:'قيّم السوق ومشكلة العميل والمنافسة والمهارات والميزانية. اكتشف الافتراضات الأكثر خطورة والتجربة التالية التي ينبغي تنفيذها قبل الاستثمار.',start:'تحقّق من فكرة →',howbtn:'كيف يعمل؟',sample:'مثال توضيحي لنتيجة التقييم',demo:'توضيحي',signalTitle:'واعدة لكنها غير مثبتة',signalText:'درجة توضيحية وليست بحثاً مباشراً',signalFoot:'الدليل من العملاء هو العنصر الناقص',sig1:'طلب السوق',sig1t:'مؤشرات أولية؛ يلزم قياس السوق',sig2:'ملاءمة المؤسس',sig2t:'يلزم تحديد المهارات والموارد',sig3:'إثبات من العملاء',sig3t:'الخطوة التالية مقابلة العملاء المحتملين',howTitle:'من الفكرة إلى الدليل',howSub:'خطوات عملية، وليست تنبؤاً سحرياً بالنجاح أو الفشل.',s1:'اشرح فكرتك',s1t:'المشكلة والعميل والحل',s2:'قيّم مدى ملاءمتك',s2t:'المهارات والوقت والميزانية والعلاقات',s3:'ادرس السوق',s3t:'البدائل والطلب والمخاطر',s4:'نفّذ تجربة',s4t:'اجمع أدلة حقيقية من العملاء',toolTitle:'تحقّق من فكرة مشروعك',toolSub:'أدخل المعلومات المتوفرة لديك. عدم معرفة بعض الإجابات مؤشر مفيد أيضاً.',local:'يعمل في المتصفح · لا يتطلب واجهة API',ideaTitle:'ملف فكرة المشروع',ideaIntro:'كن محدداً؛ كلما اتضحت الافتراضات تحسنت خطة التحقق.',fIdea:'١. ما فكرة مشروعك؟ *',fProblem:'٢. ما المشكلة التي يحلها؟ *',fCustomer:'٣. من العميل المستهدف؟ *',fLocation:'٤. السوق أو الموقع المستهدف',fSolution:'٥. الحل والقيمة المقدمة',fCompetition:'٦. المنافسون أو البدائل',fRevenue:'٧. كيف سيحقق المشروع الإيرادات؟',choose:'اختر نموذجاً',sub:'اشتراك',oneoff:'شراء لمرة واحدة',commission:'عمولة أو سوق إلكتروني',service:'خدمات أو استشارات',ads:'إعلانات',unknown:'لم أحدد بعد',fSkills:'٨. مهاراتك وخبراتك ذات الصلة',fBudget:'٩. ميزانية بدء المشروع',notknown:'لم أحدد بعد',zero:'صفر / تمويل ذاتي',low:'أقل من ٥٠٠ دولار',mid:'٥٠٠–٥٬٠٠٠ دولار',high:'أكثر من ٥٬٠٠٠ دولار',fStage:'١٠. المرحلة الحالية',stageIdea:'فكرة فقط',stageResearch:'بحث ودراسة',stagePrototype:'نموذج أولي / منتج أولي',stageCustomers:'لدي عملاء',stageRevenue:'بدأ تحقيق الإيرادات',fEvidence:'١١. ما الأدلة المتوفرة لديك؟',evidenceHint:'ميّز بين ما لاحظته فعلياً وما تفترضه.',analyze:'حلّل فكرتي ←',privacy:'ملاحظة: يحلل هذا النموذج المعلومات المدخلة محلياً. لا يجري بحثاً مباشراً على الويب ولا يحفظ بياناتك في حساب.',resultTitle:'تقرير التحقق',resultIntro:'ستظهر هنا الخطوات التالية المبنية على الأدلة.',waiting:'بانتظار البيانات',emptyTitle:'فكرتك قيد التقييم',emptyText:'أكمل الملف للحصول على تقييم أولي وخريطة للمخاطر وخطة تجارب مع العملاء.',featureTitle:'ما الذي يقيّمه ValidateX؟',featureSub:'رؤية أوسع من سؤال «هل الفكرة جيدة؟»',feat1:'السوق والطلب',feat1t:'حدّد السوق وشريحة العملاء ودوافع الشراء والأدلة اللازمة لتقدير الطلب.',feat2:'ملاءمة المؤسس للسوق',feat2t:'قارن مهاراتك وخبرتك وعلاقاتك ووقتك المتاح بالعمل المطلوب.',feat3:'المنافسة والتميّز',feat3t:'حدّد المنافسين المباشرين والبدائل وسبب اختيار العملاء لك. تحتاج الادعاءات إلى مصادر.',feat4:'نموذج العمل والتكاليف',feat4t:'استكشف التسعير ومحركات التكلفة وتحقيق الإيرادات والافتراضات الواجب التحقق منها.',feat5:'جودة الأدلة',feat5t:'ميّز بين سلوك العملاء والمصادر الأصلية وبين الآراء والتخمينات والادعاءات غير المدعومة.',feat6:'التجارب التالية',feat6t:'احصل على خطة منخفضة التكلفة: مقابلات أو صفحة تسجيل أو تجربة نموذج أولي أو اختبار البيع المسبق.',tagline:'الدليل قبل الاستثمار.',footnote:'نموذج أولي ثنائي اللغة · التقييم إرشادي وليس ضماناً.',idea:'مثال: منصة حجز ثنائية اللغة للمدرسين المستقلين',problem:'ما الحاجة أو الصعوبة التي يواجهها العميل؟',customer:'مثال: أولياء الأمور في الإمارات',location:'مثال: الإمارات، دبي أولاً',solution:'لماذا سيختارك العملاء؟',competition:'من يقدم حلاً لهذه المشكلة اليوم؟',skills:'ما الذي يمكنك بناؤه أو بيعه أو تقديمه بنفسك؟',evidence:'مقابلات، قائمة انتظار، طلبات مسبقة، مصادر موثوقة، مبيعات...',reportReady:'تقرير أولي',scoreLabel:'مؤشر الجاهزية',notVerdict:'ليس احتمالاً للنجاح',strengths:'مؤشرات إيجابية',risks:'أهم نقاط عدم اليقين',next:'التجارب التالية المقترحة',market:'وضوح السوق',problemScore:'وضوح المشكلة',fit:'ملاءمة المؤسس',proof:'جودة الأدلة',model:'نموذج العمل',high:'مدخلات قوية',medium:'تحتاج إلى تفاصيل',low:'غير واضحة / غير مثبتة',strength1:'تم تحديد العميل المستهدف.',strength2:'تم وصف مشكلة يواجهها العميل.',strength3:'قد تساعد المهارات ذات الصلة في الاختبار بتكلفة منخفضة.',riskCustomer:'شريحة العملاء واسعة أو غير محددة بما يكفي.',riskProblem:'لم توصف مشكلة العميل بوضوح.',riskCompetitor:'لم يتم تحديد المنافسين أو البدائل بعد.',riskSkills:'تحتاج مهارات المؤسس والفجوات التنفيذية إلى تفاصيل.',riskModel:'لم يتم تحديد نموذج الإيرادات بعد.',riskEvidence:'لم تُدخل أدلة ملموسة من العملاء.',riskMarket:'يحتاج السوق المستهدف إلى تضييق النطاق والبحث.',test1:'أجرِ مقابلات مع ٥–٨ أشخاص من الشريحة المستهدفة. اسأل عن آخر مرة حاولوا فيها حل المشكلة فعلياً، لا عن إعجابهم بالفكرة.',test2:'حدّد ٥ منافسين مباشرين و٣ بدائل. قارن الأسعار والجمهور والتقييمات والاحتياجات غير المخدومة، واحفظ رابط وتاريخ كل مصدر.',test3:'أنشئ عرضاً من صفحة واحدة أو صفحة تسجيل بسعر واضح. قِس التسجيلات الجادة أو الاستعداد للحجز، وليس الإعجابات فقط.',test4:'نفّذ تجربة يدوية أو باستخدام أدوات بلا برمجة مع ٣ عملاء محتملين قبل بناء المنتج كاملاً.',test5:'اكتب أكثر ٣ افتراضات خطورة وحدد الدليل الذي سيؤكد أو ينفي كل افتراض.',test6:'قدّر اقتصاديات الوحدة الأساسية: سعر البيع وتكلفة تقديمه والتكاليف الشهرية وعدد المبيعات اللازم للتعادل.',test7:'حدّد فجوات المهارات والوقت الأسبوعي وإمكانية الوصول للعملاء وما يمكنك اختباره دون إنفاق.',warning:'هذا تقييم أولي قائم على قواعد، وليس بحثاً مباشراً للسوق أو نصيحة مالية أو قانونية. تعكس الدرجة اكتمال المعلومات والمؤشرات الأولية، لا احتمال النجاح.',copy:'نسخ التقرير',copied:'تم نسخ التقرير',missing:'يرجى إدخال الفكرة والمشكلة والعميل المستهدف.',good:'مكتمل بدرجة جيدة',some:'محدد جزئياً',none:'يحتاج إلى أدلة',researchLabel:'قائمة التحقق البحثية',researchText:'لكل ادعاء عن السوق، سجّل رابط المصدر والجهة الناشرة وتاريخ النشر والادعاء الذي يدعمه ومستوى الثقة. فضّل الإحصاءات الرسمية ومقابلات العملاء والسلوك الملحوظ على الملخصات بلا مصادر.'}};
+const T={en:{signin:'Start validating ↗',eyebrow:'RESEARCH BEFORE YOU RISK',headline:'Turn your business idea into an evidence-backed decision.',heroText:'Evaluate your market, customer problem, competition, skills and budget. Find the riskiest assumptions and the next experiment to run—before you invest.',start:'Validate an idea →',howbtn:'How it works',sample:'Example validation snapshot',demo:'DEMO',signalTitle:'Promising, not proven',signalText:'Illustrative score · not live research',signalFoot:'Customer evidence is the missing piece',sig1:'Market demand',sig1t:'Some signals; quantify the market',sig2:'Founder fit',sig2t:'Skills and resources need mapping',sig3:'Customer proof',sig3t:'Interview potential buyers next',howTitle:'From idea to evidence',howSub:'A practical workflow, not a magic yes/no prediction.',s1:'Describe your idea',s1t:'Problem, customer and solution',s2:'Assess your fit',s2t:'Skills, time, budget and access',s3:'Investigate the market',s3t:'Alternatives, demand and risks',s4:'Run a test',s4t:'Get real customer evidence',toolTitle:'Validate your business idea',toolSub:'Fill in what you know. Unknown answers are useful signals, too.',local:'Runs in your browser · no API required',ideaTitle:'Your idea profile',ideaIntro:'Be specific. The clearer the assumptions, the better your validation plan.',fIdea:'1. What is your business idea? *',fProblem:'2. What problem does it solve? *',fCustomer:'3. Target customer *',fLocation:'4. Target market / location',fSolution:'5. Your solution and value',fCompetition:'6. Competitors / alternatives',fRevenue:'7. How will it earn money?',choose:'Choose a model',sub:'Subscription',oneoff:'One-time purchase',commission:'Commission / marketplace',service:'Service / consulting',ads:'Advertising',unknown:'Not sure yet',fSkills:'8. Your relevant skills and experience',fBudget:'9. Available startup budget',notknown:'Not decided',zero:'Zero / bootstrap',low:'Under $500',mid:'$500–$5,000',high:'Over $5,000',fStage:'10. Current stage',stageIdea:'Idea only',stageResearch:'Researching',stagePrototype:'Prototype / MVP',stageCustomers:'Have customers',stageRevenue:'Already earning',fEvidence:'11. What evidence do you already have?',evidenceHint:'Separate what you observed from what you assume.',analyze:'Analyze my idea →',privacy:'AI analysis is generated when you submit. Avoid entering confidential or sensitive information.',resultTitle:'Validation report',resultIntro:'Your evidence-led next steps appear here.',waiting:'WAITING',emptyTitle:'Your idea, examined carefully',emptyText:'Complete the profile and generate a first-pass assessment, risk map and customer experiment plan.',featureTitle:'What ValidateX evaluates',featureSub:'A wider view than “is this idea good?”',feat1:'Market & demand',feat1t:'Define your market, customer segment, buying triggers and evidence needed to estimate demand.',feat2:'Founder–market fit',feat2t:'Compare your skills, experience, network, available time and gaps against the work required.',feat3:'Competition & differentiation',feat3t:'Map direct competitors, substitutes and your reason to be chosen. Research claims need sources.',feat4:'Business model & costs',feat4t:'Explore pricing, cost drivers, monetization, feasibility and key assumptions to verify.',feat5:'Evidence quality',feat5t:'Distinguish customer behavior and primary sources from opinions, guesses and unsupported claims.',feat6:'Next experiments',feat6t:'Get a low-cost plan: interviews, landing-page tests, prototype trials or pre-sale experiments.',tagline:'Evidence before investment.',footnote:'Bilingual prototype · Scores are guidance, not guarantees.',idea:'e.g. A bilingual booking platform for independent tutors',problem:'What frustration or need do customers have?',customer:'e.g. UAE parents',location:'e.g. UAE, Dubai first',solution:'Why would customers choose you?',competition:'Who solves this today?',skills:'What can you build, sell or deliver yourself?',evidence:'Customer interviews, waitlist, pre-orders, credible sources, sales...',reportReady:'FIRST-PASS REPORT',scoreLabel:'Readiness indicator',notVerdict:'Not a success probability',strengths:'Positive signals',risks:'Key uncertainties',next:'Recommended next experiments',market:'Market clarity',problemScore:'Problem clarity',fit:'Founder fit',proof:'Evidence quality',model:'Business model',high:'Strong inputs',medium:'Needs detail',low:'Unclear / unproven',strength1:'You have identified a target customer.',strength2:'You have described a customer problem.',strength3:'Relevant skills may help you test cheaply.',riskCustomer:'The target customer is broad or not specific enough.',riskProblem:'The customer problem is not clearly described.',riskCompetitor:'Competitors or substitutes are not mapped yet.',riskSkills:'Founder skills and execution gaps need more detail.',riskModel:'The revenue model is still undecided.',riskEvidence:'No concrete customer evidence has been entered.',riskMarket:'The target market needs to be narrowed and researched.',test1:'Interview 5–8 people in the target segment. Ask about their last real attempt to solve this problem—not whether they like your idea.',test2:'List 5 direct competitors and 3 substitutes. Compare price, audience, reviews, and unmet needs; save links and dates for each claim.',test3:'Create a one-page offer or landing page with a clear price. Measure qualified sign-ups or willingness to book—not just likes.',test4:'Run a manual or no-code pilot with 3 potential customers before building the full product.',test5:'Write down the 3 riskiest assumptions and define what evidence would confirm or reject each one.',test6:'Estimate a basic unit model: price per sale, delivery cost, monthly fixed costs, and number of sales needed to break even.',test7:'Map your skill gaps, weekly time, access to customers, and what you can validate without spending.',warning:'This is a rule-based first-pass assessment, not live market research or financial/legal advice. The score reflects completeness and early signals—not the probability of success.',copy:'Copy report',copied:'Report copied',missing:'Please complete the idea, problem and target customer fields.',good:'More complete',some:'Partly defined',none:'Needs evidence',researchLabel:'Research checklist',researchText:'For every market claim, record the source URL, publisher, publication date, the exact claim supported, and confidence. Prefer official statistics, customer interviews and observed behavior over unsourced summaries.'},ar:{signin:'ابدأ التحقق ↗',eyebrow:'ابحث قبل أن تخاطر',headline:'حوّل فكرة مشروعك إلى قرار يستند إلى الأدلة.',heroText:'قيّم السوق ومشكلة العميل والمنافسة والمهارات والميزانية. اكتشف الافتراضات الأكثر خطورة والتجربة التالية التي ينبغي تنفيذها قبل الاستثمار.',start:'تحقّق من فكرة →',howbtn:'كيف يعمل؟',sample:'مثال توضيحي لنتيجة التقييم',demo:'توضيحي',signalTitle:'واعدة لكنها غير مثبتة',signalText:'درجة توضيحية وليست بحثاً مباشراً',signalFoot:'الدليل من العملاء هو العنصر الناقص',sig1:'طلب السوق',sig1t:'مؤشرات أولية؛ يلزم قياس السوق',sig2:'ملاءمة المؤسس',sig2t:'يلزم تحديد المهارات والموارد',sig3:'إثبات من العملاء',sig3t:'الخطوة التالية مقابلة العملاء المحتملين',howTitle:'من الفكرة إلى الدليل',howSub:'خطوات عملية، وليست تنبؤاً سحرياً بالنجاح أو الفشل.',s1:'اشرح فكرتك',s1t:'المشكلة والعميل والحل',s2:'قيّم مدى ملاءمتك',s2t:'المهارات والوقت والميزانية والعلاقات',s3:'ادرس السوق',s3t:'البدائل والطلب والمخاطر',s4:'نفّذ تجربة',s4t:'اجمع أدلة حقيقية من العملاء',toolTitle:'تحقّق من فكرة مشروعك',toolSub:'أدخل المعلومات المتوفرة لديك. عدم معرفة بعض الإجابات مؤشر مفيد أيضاً.',local:'يعمل في المتصفح · لا يتطلب واجهة API',ideaTitle:'ملف فكرة المشروع',ideaIntro:'كن محدداً؛ كلما اتضحت الافتراضات تحسنت خطة التحقق.',fIdea:'١. ما فكرة مشروعك؟ *',fProblem:'٢. ما المشكلة التي يحلها؟ *',fCustomer:'٣. من العميل المستهدف؟ *',fLocation:'٤. السوق أو الموقع المستهدف',fSolution:'٥. الحل والقيمة المقدمة',fCompetition:'٦. المنافسون أو البدائل',fRevenue:'٧. كيف سيحقق المشروع الإيرادات؟',choose:'اختر نموذجاً',sub:'اشتراك',oneoff:'شراء لمرة واحدة',commission:'عمولة أو سوق إلكتروني',service:'خدمات أو استشارات',ads:'إعلانات',unknown:'لم أحدد بعد',fSkills:'٨. مهاراتك وخبراتك ذات الصلة',fBudget:'٩. ميزانية بدء المشروع',notknown:'لم أحدد بعد',zero:'صفر / تمويل ذاتي',low:'أقل من ٥٠٠ دولار',mid:'٥٠٠–٥٬٠٠٠ دولار',high:'أكثر من ٥٬٠٠٠ دولار',fStage:'١٠. المرحلة الحالية',stageIdea:'فكرة فقط',stageResearch:'بحث ودراسة',stagePrototype:'نموذج أولي / منتج أولي',stageCustomers:'لدي عملاء',stageRevenue:'بدأ تحقيق الإيرادات',fEvidence:'١١. ما الأدلة المتوفرة لديك؟',evidenceHint:'ميّز بين ما لاحظته فعلياً وما تفترضه.',analyze:'حلّل فكرتي ←',privacy:'يتم إنشاء تحليل الذكاء الاصطناعي عند الإرسال. تجنّب إدخال معلومات سرية أو حساسة.',resultTitle:'تقرير التحقق',resultIntro:'ستظهر هنا الخطوات التالية المبنية على الأدلة.',waiting:'بانتظار البيانات',emptyTitle:'فكرتك قيد التقييم',emptyText:'أكمل الملف للحصول على تقييم أولي وخريطة للمخاطر وخطة تجارب مع العملاء.',featureTitle:'ما الذي يقيّمه ValidateX؟',featureSub:'رؤية أوسع من سؤال «هل الفكرة جيدة؟»',feat1:'السوق والطلب',feat1t:'حدّد السوق وشريحة العملاء ودوافع الشراء والأدلة اللازمة لتقدير الطلب.',feat2:'ملاءمة المؤسس للسوق',feat2t:'قارن مهاراتك وخبرتك وعلاقاتك ووقتك المتاح بالعمل المطلوب.',feat3:'المنافسة والتميّز',feat3t:'حدّد المنافسين المباشرين والبدائل وسبب اختيار العملاء لك. تحتاج الادعاءات إلى مصادر.',feat4:'نموذج العمل والتكاليف',feat4t:'استكشف التسعير ومحركات التكلفة وتحقيق الإيرادات والافتراضات الواجب التحقق منها.',feat5:'جودة الأدلة',feat5t:'ميّز بين سلوك العملاء والمصادر الأصلية وبين الآراء والتخمينات والادعاءات غير المدعومة.',feat6:'التجارب التالية',feat6t:'احصل على خطة منخفضة التكلفة: مقابلات أو صفحة تسجيل أو تجربة نموذج أولي أو اختبار البيع المسبق.',tagline:'الدليل قبل الاستثمار.',footnote:'نموذج أولي ثنائي اللغة · التقييم إرشادي وليس ضماناً.',idea:'مثال: منصة حجز ثنائية اللغة للمدرسين المستقلين',problem:'ما الحاجة أو الصعوبة التي يواجهها العميل؟',customer:'مثال: أولياء الأمور في الإمارات',location:'مثال: الإمارات، دبي أولاً',solution:'لماذا سيختارك العملاء؟',competition:'من يقدم حلاً لهذه المشكلة اليوم؟',skills:'ما الذي يمكنك بناؤه أو بيعه أو تقديمه بنفسك؟',evidence:'مقابلات، قائمة انتظار، طلبات مسبقة، مصادر موثوقة، مبيعات...',reportReady:'تقرير أولي',scoreLabel:'مؤشر الجاهزية',notVerdict:'ليس احتمالاً للنجاح',strengths:'مؤشرات إيجابية',risks:'أهم نقاط عدم اليقين',next:'التجارب التالية المقترحة',market:'وضوح السوق',problemScore:'وضوح المشكلة',fit:'ملاءمة المؤسس',proof:'جودة الأدلة',model:'نموذج العمل',high:'مدخلات قوية',medium:'تحتاج إلى تفاصيل',low:'غير واضحة / غير مثبتة',strength1:'تم تحديد العميل المستهدف.',strength2:'تم وصف مشكلة يواجهها العميل.',strength3:'قد تساعد المهارات ذات الصلة في الاختبار بتكلفة منخفضة.',riskCustomer:'شريحة العملاء واسعة أو غير محددة بما يكفي.',riskProblem:'لم توصف مشكلة العميل بوضوح.',riskCompetitor:'لم يتم تحديد المنافسين أو البدائل بعد.',riskSkills:'تحتاج مهارات المؤسس والفجوات التنفيذية إلى تفاصيل.',riskModel:'لم يتم تحديد نموذج الإيرادات بعد.',riskEvidence:'لم تُدخل أدلة ملموسة من العملاء.',riskMarket:'يحتاج السوق المستهدف إلى تضييق النطاق والبحث.',test1:'أجرِ مقابلات مع ٥–٨ أشخاص من الشريحة المستهدفة. اسأل عن آخر مرة حاولوا فيها حل المشكلة فعلياً، لا عن إعجابهم بالفكرة.',test2:'حدّد ٥ منافسين مباشرين و٣ بدائل. قارن الأسعار والجمهور والتقييمات والاحتياجات غير المخدومة، واحفظ رابط وتاريخ كل مصدر.',test3:'أنشئ عرضاً من صفحة واحدة أو صفحة تسجيل بسعر واضح. قِس التسجيلات الجادة أو الاستعداد للحجز، وليس الإعجابات فقط.',test4:'نفّذ تجربة يدوية أو باستخدام أدوات بلا برمجة مع ٣ عملاء محتملين قبل بناء المنتج كاملاً.',test5:'اكتب أكثر ٣ افتراضات خطورة وحدد الدليل الذي سيؤكد أو ينفي كل افتراض.',test6:'قدّر اقتصاديات الوحدة الأساسية: سعر البيع وتكلفة تقديمه والتكاليف الشهرية وعدد المبيعات اللازم للتعادل.',test7:'حدّد فجوات المهارات والوقت الأسبوعي وإمكانية الوصول للعملاء وما يمكنك اختباره دون إنفاق.',warning:'هذا تقييم أولي قائم على قواعد، وليس بحثاً مباشراً للسوق أو نصيحة مالية أو قانونية. تعكس الدرجة اكتمال المعلومات والمؤشرات الأولية، لا احتمال النجاح.',copy:'نسخ التقرير',copied:'تم نسخ التقرير',missing:'يرجى إدخال الفكرة والمشكلة والعميل المستهدف.',good:'مكتمل بدرجة جيدة',some:'محدد جزئياً',none:'يحتاج إلى أدلة',researchLabel:'قائمة التحقق البحثية',researchText:'لكل ادعاء عن السوق، سجّل رابط المصدر والجهة الناشرة وتاريخ النشر والادعاء الذي يدعمه ومستوى الثقة. فضّل الإحصاءات الرسمية ومقابلات العملاء والسلوك الملحوظ على الملخصات بلا مصادر.'}};
 let lang='en';function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';document.body.classList.toggle('rtl',l==='ar');document.querySelectorAll('[data-i]').forEach(el=>{let k=el.dataset.i;if(T[l][k])el.textContent=T[l][k]});document.querySelectorAll('[data-ph]').forEach(el=>{let k=el.dataset.ph;if(T[l][k])el.placeholder=T[l][k]});document.getElementById('langBtn').textContent=l==='en'?'العربية':'English';}document.getElementById('langBtn').addEventListener('click',()=>setLang(lang==='en'?'ar':'en'));
 const $=id=>document.getElementById(id);function has(id){return $(id).value.trim().length>0}function reportText(){let d=T[lang],idea=$('idea').value.trim(),problem=$('problem').value.trim(),customer=$('customer').value.trim(),location=$('location').value.trim(),solution=$('solution').value.trim(),comp=$('competition').value.trim(),revenue=$('revenue').value,skills=$('skills').value.trim(),budget=$('budget').value,stage=$('stage').value,evidence=$('evidence').value.trim();let pts=0;pts+=idea?10:0;pts+=problem?15:0;pts+=customer?15:0;pts+=location?7:0;pts+=solution?8:0;pts+=comp?8:0;pts+=revenue&&revenue!=='unknown'?8:0;pts+=skills?10:0;pts+=budget!=='unknown'?5:0;pts+=evidence?14:0;pts+=stage!=='idea'?5:0;pts=Math.min(100,pts);let grade=pts>=70?d.high:pts>=42?d.medium:d.low;let strengths=[];if(customer)strengths.push(d.strength1);if(problem)strengths.push(d.strength2);if(skills)strengths.push(d.strength3);if(!strengths.length)strengths.push(d.riskCustomer);let risks=[];if(!customer)risks.push(d.riskCustomer);if(!problem)risks.push(d.riskProblem);if(!comp)risks.push(d.riskCompetitor);if(!skills)risks.push(d.riskSkills);if(!revenue||revenue==='unknown')risks.push(d.riskModel);if(!evidence)risks.push(d.riskEvidence);if(!location)risks.push(d.riskMarket);let tests=[];if(!evidence)tests.push(d.test1);if(!comp)tests.push(d.test2);if(!solution)tests.push(d.test3);if(stage==='idea'||stage==='research')tests.push(d.test4);tests.push(d.test5);if(!revenue||revenue==='unknown'||budget==='unknown')tests.push(d.test6);if(!skills)tests.push(d.test7);if(tests.length>5)tests=tests.slice(0,5);let esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let html=`<div class="grade"><strong>${pts}</strong><div><b>${d.scoreLabel}</b><p>${grade} · ${d.notVerdict}</p><div class="bar"><span style="width:${pts}%"></span></div></div></div><div class="resultitem"><b>${d.strengths}</b>${strengths.map(x=>`<p>✓ ${esc(x)}</p>`).join('')}</div><div class="resultitem"><b>${d.risks}</b>${risks.map(x=>`<p>! ${esc(x)}</p>`).join('')}</div><div class="resultitem"><b>${d.next}</b>${tests.map((x,i)=>`<p><b>${i+1}.</b> ${esc(x)}</p>`).join('')}</div><div class="evidence"><h4>${d.researchLabel}</h4><p>${d.researchText}</p></div><p class="disclaimer">${d.warning}</p><button class="fullbtn" type="button" id="copyReport" style="margin-top:12px">${d.copy}</button>`;$('report').innerHTML=html;$('reportPill').textContent=d.reportReady;$('copyReport').onclick=()=>{let txt=`ValidateX\n${idea}\n\n${d.scoreLabel}: ${pts}/100 (${grade})\n\n${d.strengths}\n${strengths.join('\n')}\n\n${d.risks}\n${risks.join('\n')}\n\n${d.next}\n${tests.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n${d.warning}`;navigator.clipboard?.writeText(txt).then(()=>toast(d.copied)).catch(()=>fallbackCopy(txt));if(!navigator.clipboard)fallbackCopy(txt)};return {pts,grade,idea,problem,customer,location,solution,comp,revenue,skills,budget,stage,evidence}}
-function fallbackCopy(t){let a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(T[lang].copied)}catch(e){toast(t.slice(0,90))}a.remove()}function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}$('ideaForm').addEventListener('submit',e=>{e.preventDefault();if(!has('idea')||!has('problem')||!has('customer')){toast(T[lang].missing);return}reportText();$('resultPanel').scrollIntoView({behavior:'smooth',block:'start'})});setLang('en');
+function fallbackCopy(t){let a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(T[lang].copied)}catch(e){toast(t.slice(0,90))}a.remove()}function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}function appendAIAnalysis(result){
+  const d=result.report||{}, langKey=lang==='ar'?'ar':'en';
+  const scoring=result.scoring||{};
+  const lines=[];
+  lines.push((lang==='ar'?'النتيجة: ':'Verdict: ')+(scoring.verdict||''));
+  lines.push((lang==='ar'?'مؤشر التقييم: ':'Assessment score: ')+(scoring.overall??'—')+'/100');
+  lines.push('');
+  lines.push((d.headline&&d.headline[langKey])||'');
+  lines.push((d.executive_summary&&d.executive_summary[langKey])||'');
+  const groups=[
+    [lang==='ar'?'نقاط القوة':'Strengths',d.top_strengths&&d.top_strengths[langKey]],
+    [lang==='ar'?'المخاطر':'Risks',d.top_risks&&d.top_risks[langKey]],
+    [lang==='ar'?'الخطوات التالية':'Next steps',d.next_steps&&d.next_steps[langKey]],
+    [lang==='ar'?'أفكار بديلة':'Pivot ideas',d.pivot_ideas&&d.pivot_ideas[langKey]]
+  ];
+  groups.forEach(([label,items])=>{
+    if(Array.isArray(items)&&items.length){lines.push('',label);items.forEach((item,i)=>lines.push((i+1)+'. '+item));}
+  });
+  if(Array.isArray(result.assumptions)&&result.assumptions.length){
+    lines.push('',lang==='ar'?'الافتراضات والتجارب':'Assumptions & experiments');
+    result.assumptions.forEach((item,i)=>lines.push((i+1)+'. '+item.statement+' — '+item.experiment+' ('+item.success_metric+')'));
+  }
+  const section=document.createElement('div');
+  section.className='resultitem';
+  const heading=document.createElement('b');
+  heading.textContent=lang==='ar'?'تحليل ValidateX بالذكاء الاصطناعي':'ValidateX AI analysis';
+  const body=document.createElement('p');
+  body.style.whiteSpace='pre-wrap';
+  body.textContent=lines.join('\n');
+  section.append(heading,body);
+  $('report').appendChild(section);
+}
+$('ideaForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!has('idea')||!has('problem')||!has('customer')){toast(T[lang].missing);return}
+  reportText();
+  $('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  const submit=e.submitter||$('ideaForm').querySelector('button[type="submit"]');
+  submit.disabled=true;
+  submit.textContent=lang==='ar'?'جارٍ تحليل الفكرة...':'Analyzing with AI...';
+  try{
+    const idea=getBusinessContext();
+    const response=await fetch('/api/analyze',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({idea})
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'AI analysis failed');
+    appendAIAnalysis(data);
+  }catch(error){
+    const note=document.createElement('p');
+    note.className='disclaimer';
+    note.textContent=(lang==='ar'?'تعذّر إكمال تحليل الذكاء الاصطناعي: ':'AI analysis could not be completed: ')+error.message;
+    $('report').appendChild(note);
+  }finally{
+    submit.disabled=false;
+    submit.textContent=T[lang].analyze;
+  }
+});setLang('en');
 </script></body></html>
