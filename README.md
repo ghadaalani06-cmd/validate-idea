@@ -23,7 +23,8 @@ ValidateX is a bilingual English–Arabic business idea validation platform desi
 - JavaScript
 - Vercel for deployment
 - Supabase for planned authentication and database integration
-- AI and web research integrations planned for the next development stage
+- OpenRouter-powered AI idea analysis and assistant chat (requires a server-side API key)
+- Evidence-led scoring, assumptions and practical validation experiments
 
 ## Getting Started
 
@@ -35,14 +36,16 @@ Download or clone this repository to your computer.
 
 Open `index.html` in your browser.
 
-No build tools are required for the standalone HTML prototype.
+No build tools are required for the HTML interface. The AI endpoints run as Vercel serverless functions.
 
 ### 3. Deploy to Vercel
 
 1. Upload the project to a GitHub repository.
 2. Import the repository into Vercel.
 3. Deploy the project.
-4. Open the generated URL to test the application.
+4. In Vercel, open **Project → Settings → Environment Variables** and add `OPENROUTER_API_KEY` with a key from [OpenRouter Console](https://openrouter.ai/keys). The app selects `openrouter/free`, which routes to an available free model. Free model availability and rate limits can change; the current free tier is limited (typically 50 requests/day).
+5. Redeploy after saving the variables.
+6. Open the generated URL to test the application.
 
 ## How It Works
 
@@ -64,7 +67,7 @@ A score is an assessment aid, not proof that a business will succeed. Market cla
 
 **Prototype stage**
 
-The standalone interface provides a foundation for the bilingual validation workflow. Live web research, AI-powered analysis, Supabase authentication, and persistent report storage require further integration.
+The bilingual interface calls `/api/analyze` for the six-dimension AI assessment and `/api/chat` for the assistant. Both endpoints use the server-side `OPENROUTER_API_KEY`; the browser never receives the secret. AI requests are not saved to a user account in this prototype. The analysis score is decision support, not proof of demand or a probability of success.
 
 ## Roadmap
 
@@ -75,14 +78,13 @@ The standalone interface provides a foundation for the bilingual validation work
 - [ ] Add competitor discovery and comparison
 - [ ] Implement market sizing with transparent assumptions
 - [ ] Add founder skills and resource-gap analysis
-- [ ] Integrate an AI analysis engine
 - [ ] Add customer interview and experiment tracking
 - [ ] Improve accessibility and mobile experience
 - [ ] Deploy a production-ready version
 
 ## Cost-Conscious Development
 
-The prototype is designed to begin with minimal infrastructure. Hosting, database usage, AI inference, and research APIs may have usage limits or costs depending on the selected services and plans.
+The prototype is designed to begin with minimal infrastructure. The AI endpoints are configured to use OpenRouter's free-model router (`openrouter/free`), not paid model IDs. Free models are rate-limited and may be temporarily unavailable; no hosted API can promise unlimited free usage. Keep the OpenRouter key in Vercel Environment Variables only; never commit it or paste it into the browser.
 
 ## Contributing
 

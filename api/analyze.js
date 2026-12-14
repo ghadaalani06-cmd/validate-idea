@@ -1,4 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
 // Everything backend in one file: analysis engine + endpoint.
 // idea-analyzer.js — multi-stage idea analysis engine (ES module, Node 18+ / Vercel)
 // Pipeline: extract -> 6 specialist analysts (parallel) -> assumptions & experiments
@@ -6,28 +5,32 @@ import { createClient } from "@supabase/supabase-js";
 // The LLM gives evidence-based sub-scores; the math + verdict rules are plain code,
 // so results are consistent and explainable (no "vibes" verdicts).
 
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+const MODEL = "openrouter/free";
 
 // ---------- 1. LLM helper (returns parsed JSON) ----------
 async function llmJSON(system, user, maxTokens = 1500) {
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
+  if (!process.env.OPENROUTER_API_KEY) throw new Error("OPENROUTER_API_KEY is not configured");
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-api-key": process.env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
+      authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
     },
     body: JSON.stringify({
       model: MODEL,
       max_tokens: maxTokens,
-      system: system + "\nReturn ONLY valid JSON. No prose, no markdown fences.",
-      messages: [{ role: "user", content: user }],
+      temperature: 0.2,
+      messages: [
+        { role: "system", content: system + "\nReturn ONLY valid JSON. No prose, no markdown fences. Ensure the response is a single valid JSON object." },
+        { role: "user", content: user },
+      ],
     }),
   });
-  if (!res.ok) throw new Error(`LLM error ${res.status}: ${await res.text()}`);
+  if (!res.ok) throw new Error(`OpenRouter error ${res.status}: ${await res.text()}`);
   const data = await res.json();
-  const text = data.content.filter((b) => b.type === "text").map((b) => b.text).join("");
-  return JSON.parse(text.replace(/```json|```/g, "").trim());
+  const output = data.choices?.[0]?.message?.content;
+  if (!output) throw new Error("OpenRouter returned an empty response");
+  return JSON.parse(output.replace(/```json|```/g, "").trim());
 }
 
 // ---------- 2. Scoring model ----------
@@ -142,32 +145,34 @@ async function analyzeIdea(rawInput, { previous = null, evidence = [] } = {}) {
 
 
 // ---------- Endpoint ----------
+const requestWindows = new Map();
+function allowRequest(req) {
+  const ip = (req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  const now = Date.now();
+  const entry = requestWindows.get(ip) || { start: now, count: 0 };
+  if (now - entry.start > 10 * 60 * 1000) {
+    entry.start = now;
+    entry.count = 0;
+  }
+  entry.count += 1;
+  requestWindows.set(ip, entry);
+  return entry.count <= 8;
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  const token = (req.headers.authorization || "").replace("Bearer ", "");
-  if (!token) return res.status(401).json({ error: "Please log in" });
-
-  // Client acts AS the user, so Row Level Security keeps each user's data separate.
-  const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  });
-  const { data: { user }, error } = await sb.auth.getUser(token);
-  if (error || !user) return res.status(401).json({ error: "Invalid session" });
+  if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({ error: "AI service is not configured yet. Add OPENROUTER_API_KEY in Vercel." });
+  if (!allowRequest(req)) return res.status(429).json({ error: "Too many requests. Please wait a few minutes and try again." });
 
   const { idea, previousId, evidence } = req.body || {};
-  if (!idea || idea.trim().length < 20) return res.status(400).json({ error: "Describe your idea in a bit more detail (20+ characters)." });
+  if (typeof idea !== "string" || idea.trim().length < 20) return res.status(400).json({ error: "Describe your idea in at least 20 characters." });
   if (idea.length > 8000) return res.status(400).json({ error: "Idea text too long (max 8000 characters)." });
 
   try {
-    let previous = null;
-    if (previousId) previous = (await sb.from("analyses").select("result").eq("id", previousId).single()).data?.result || null;
-    const result = await analyzeIdea(idea.trim(), { previous, evidence: evidence || [] });
-    const { data: row, error: dbErr } = await sb.from("analyses").insert({ idea: idea.trim(), result }).select("id").single();
-    if (dbErr) console.error(dbErr);
-    return res.status(200).json({ id: row?.id, ...result });
-  } catch (e) {
-    console.error(e);
-    return res.status(500).json({ error: "Analysis failed. Please try again." });
+    const result = await analyzeIdea(idea.trim(), { previous: null, evidence: Array.isArray(evidence) ? evidence : [] });
+    return res.status(200).json({ ...result, previousId: previousId || null });
+  } catch (error) {
+    console.error("ValidateX analysis error:", error);
+    return res.status(500).json({ error: "Analysis failed. Check the OpenRouter configuration and try again." });
   }
 }
